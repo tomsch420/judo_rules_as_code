@@ -50,6 +50,12 @@ class AbbreviationsRules(Section):
         "`ormatic_interface.py`"
     )
 
+    QUOTE_THE_RULEBOOK_VERBATIM = (
+        "A quotation of a rulebook or another document, such as the `wording` and the "
+        "publication title of an `InternationalJudoFederationRule` member, stays verbatim, "
+        "abbreviations included"
+    )
+
 
 # %% dated parameters
 

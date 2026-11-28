@@ -195,6 +195,7 @@
 # Abbreviations
 <!-- from AbbreviationsRules in agent_rules.py -->
 - No abbreviation anywhere in the code: identifiers, module and file names, docstrings, comments and rule wording. The International Judo Federation is named in full, never `IJF`; an object-relational mapping is never an `ORM`. Only a name a dependency gives stays as it is, such as `krrood.ormatic`, `sqlalchemy.orm` or `ormatic_interface.py`
+- A quotation of a rulebook or another document, such as the `wording` and the publication title of an `InternationalJudoFederationRule` member, stays verbatim, abbreviations included
 
 # Conditions
 <!-- from ConditionsRules in agent_rules.py -->

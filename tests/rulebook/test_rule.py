@@ -1,0 +1,65 @@
+"""
+The rules of the International Judo Federation as enum members, traced to the rulebook
+edition and publication they are quoted from.
+"""
+
+from __future__ import annotations
+
+from judo_rules_as_code.rulebook.edition import (
+    RuleEdition,
+    Rulebook,
+    RulebookPublication,
+)
+from judo_rules_as_code.rulebook.rule import (
+    InternationalJudoFederationRule,
+    RefereeingRule,
+)
+
+# %% refereeing rules
+
+
+def test_a_refereeing_rule_is_an_international_judo_federation_rule():
+    """
+    Code that takes any rule of the International Judo Federation accepts a refereeing
+    rule.
+    """
+    assert all(
+        isinstance(rule, InternationalJudoFederationRule) for rule in RefereeingRule
+    )
+
+
+def test_every_refereeing_rule_belongs_to_the_refereeing_rules():
+    """
+    The rulebook of a member is the one its enum stands for.
+    """
+    assert {rule.rulebook for rule in RefereeingRule} == {Rulebook.REFEREEING_RULES}
+
+
+def test_a_refereeing_rule_names_its_edition_through_its_publication():
+    """
+    The edition of a member is the one of the publication it is quoted from.
+    """
+    rule = RefereeingRule.OSAEKOMI_TIME_FOR_IPPON
+
+    assert rule.edition == rule.publication.edition == RuleEdition.YEARS_2025_TO_2028
+
+
+def test_a_refereeing_rule_cites_its_article_and_paragraph():
+    """
+    The member stands for one lettered paragraph of the article on osaekomi time.
+    """
+    rule = RefereeingRule.OSAEKOMI_TIME_FOR_WAZA_ARI
+
+    assert (rule.article, rule.paragraph) == ("7", "b")
+
+
+# %% publications
+
+
+def test_the_publication_lies_in_its_edition():
+    """
+    A publication of an edition is dated within the years of that edition.
+    """
+    for publication in RulebookPublication:
+        edition = publication.edition
+        assert edition.first_year <= publication.version_date.year <= edition.last_year
