@@ -43,19 +43,25 @@ class ObjectRelationalMappingGeneration:
     def mapped_classes(self) -> set[type]:
         """
         The package's dataclasses mapped to tables: all but the mapping's own classes,
-        the hand-written mappings and the enums, which a column holds.
-
-        An enum whose members carry data is a dataclass too, and its table could never
-        be read back from.
+        the hand-written mappings, the exceptions, and the enums with the dataclasses
+        their members are instances of, since a column holds an enum; the table of an
+        enum's member could never be read back from.
         """
         candidates = set(classes_of_package(judo_rules_as_code)) - set(
             classes_of_package(judo_rules_as_code.object_relational_mapping)
         )
+        enum_member_types = {
+            base
+            for candidate in candidates
+            if issubclass(candidate, Enum)
+            for base in candidate.__mro__
+        }
         return {
             mapped
             for mapped in candidates
             if is_dataclass(mapped)
-            and not issubclass(mapped, Enum)
+            and mapped not in enum_member_types
+            and not issubclass(mapped, Exception)
             and not issubclass(mapped, AlternativeMapping)
         }
 
