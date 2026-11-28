@@ -6,24 +6,32 @@ from __future__ import annotations
 
 import datetime
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum, StrEnum, auto
 
 from krrood.patterns.classproperty import classproperty
+from typing_extensions import TYPE_CHECKING
 
 from judo_rules_as_code.contest.athlete import Athlete
 from judo_rules_as_code.contest.exceptions import (
     AnnouncementOutOfOrder,
     CancellationBeforeOpinion,
+    HoldScoreDisagreesWithOsaekomiTime,
+    HoldScoreForTheHeldAthlete,
 )
+from judo_rules_as_code.rulebook.refereeing_parameter import RefereeingParameter
 from judo_rules_as_code.rulebook.rule import RefereeingRule
+
+if TYPE_CHECKING:
+    from judo_rules_as_code.contest.timeline import ContestTimeline
 
 # %% scores
 
 
 class TechnicalScore(StrEnum):
     """
-    A score the referee gives for a technique, valued as the referee announces it.
+    A score the referee gives for a technique, valued as the referee announces it and
+    declared from the highest to the lowest.
     """
 
     IPPON = "ippon"
@@ -40,6 +48,17 @@ class TechnicalScore(StrEnum):
     """
     The score below waza-ari.
     """
+
+    @property
+    def least_osaekomi_time(self) -> RefereeingParameter:
+        """
+        The osaekomi time from which a hold scores this score.
+        """
+        return {
+            TechnicalScore.IPPON: RefereeingParameter.OSAEKOMI_TIME_FOR_IPPON,
+            TechnicalScore.WAZA_ARI: RefereeingParameter.OSAEKOMI_TIME_FOR_WAZA_ARI,
+            TechnicalScore.YUKO: RefereeingParameter.OSAEKOMI_TIME_FOR_YUKO,
+        }[self]
 
 
 # %% phases
@@ -324,15 +343,22 @@ class ExpressedOpinion(RefereeEvent):
 
 
 @dataclass(frozen=True, kw_only=True)
-class Score(ExpressedOpinion):
+class Score(ExpressedOpinion, ABC):
     """
-    A technical score given to an athlete.
+    A technical score given to an athlete, for the action that earned it.
     """
 
     technical_score: TechnicalScore
     """
     The score the referee announces.
     """
+
+    @abstractmethod
+    def awarding_rules(self, *, timeline: ContestTimeline) -> list[RefereeingRule]:
+        """
+        :param timeline: The contest the score is given in.
+        :return: The rules that award the score for its action, each named once.
+        """
 
     def osaekomi_ending_rule(self) -> RefereeingRule | None:
         """
@@ -342,6 +368,110 @@ class Score(ExpressedOpinion):
         if self.technical_score is not TechnicalScore.IPPON:
             return None
         return RefereeingRule.OSAEKOMI_TIME_CONTINUES
+
+
+@dataclass(frozen=True, kw_only=True)
+class ThrowScore(Score):
+    """
+    A score for a throw, or a counter to one, in tachi-waza.
+    """
+
+    def awarding_rules(self, *, timeline: ContestTimeline) -> list[RefereeingRule]:
+        return [
+            {
+                TechnicalScore.IPPON: RefereeingRule.IPPON_FOR_A_THROW,
+                TechnicalScore.WAZA_ARI: RefereeingRule.WAZA_ARI_FOR_A_THROW,
+                TechnicalScore.YUKO: RefereeingRule.YUKO_FOR_A_THROW,
+            }[self.technical_score]
+        ]
+
+
+@dataclass(frozen=True, kw_only=True)
+class HoldScore(Score):
+    """
+    A score for a hold, which its osaekomi time decides.
+    """
+
+    osaekomi: Osaekomi
+    """
+    The Osaekomi that started the hold.
+    """
+
+    def __post_init__(self) -> None:
+        """
+        :raises HoldScoreForTheHeldAthlete: When the score is given to the athlete
+            held rather than to the one holding.
+        """
+        if self.athlete != self.osaekomi.holding_athlete:
+            raise HoldScoreForTheHeldAthlete(score=self)
+
+    def awarding_rules(self, *, timeline: ContestTimeline) -> list[RefereeingRule]:
+        """
+        Names the osaekomi time in force on the contest date and the rule bounding the
+        hold as well, as :meth:`Score.awarding_rules` asks.
+
+        :raises HoldScoreDisagreesWithOsaekomiTime: When the osaekomi time by the
+            score's announcement earns another score or none.
+        """
+        osaekomi_time = timeline.osaekomi_time(
+            osaekomi=self.osaekomi, moment=self.announced_at
+        )
+        least_times = {
+            technical_score: technical_score.least_osaekomi_time.value.value_on(
+                day=timeline.contest_date
+            )
+            for technical_score in TechnicalScore
+        }
+        earned = next(
+            (
+                technical_score
+                for technical_score, least_time in least_times.items()
+                if least_time.value <= osaekomi_time.duration
+            ),
+            None,
+        )
+        if earned is not self.technical_score:
+            raise HoldScoreDisagreesWithOsaekomiTime(
+                score=self, osaekomi_time=osaekomi_time.duration
+            )
+        evaluation = {
+            TechnicalScore.IPPON: RefereeingRule.IPPON_FOR_A_HOLD,
+            TechnicalScore.WAZA_ARI: RefereeingRule.WAZA_ARI_FOR_A_HOLD,
+            TechnicalScore.YUKO: RefereeingRule.YUKO_FOR_A_HOLD,
+        }[earned]
+        return [evaluation, least_times[earned].rule, *osaekomi_time.rules]
+
+
+@dataclass(frozen=True, kw_only=True)
+class IpponScore(Score, ABC):
+    """
+    A score that can only be ippon.
+    """
+
+    technical_score: TechnicalScore = field(default=TechnicalScore.IPPON, init=False)
+    """
+    Ippon, the only score the action earns.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class GivingUpScore(IpponScore):
+    """
+    The ippon of an athlete whose opponent gives up by tapping or saying Maitta.
+    """
+
+    def awarding_rules(self, *, timeline: ContestTimeline) -> list[RefereeingRule]:
+        return [RefereeingRule.IPPON_FOR_GIVING_UP]
+
+
+@dataclass(frozen=True, kw_only=True)
+class LossOfConsciousnessScore(IpponScore):
+    """
+    The ippon of an athlete whose opponent loses consciousness.
+    """
+
+    def awarding_rules(self, *, timeline: ContestTimeline) -> list[RefereeingRule]:
+        return [RefereeingRule.IPPON_FOR_LOSS_OF_CONSCIOUSNESS]
 
 
 @dataclass(frozen=True, kw_only=True)

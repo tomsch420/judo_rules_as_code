@@ -63,6 +63,28 @@ def test_a_sub_article_is_numbered_by_each_level():
     )
 
 
+def test_an_unnumbered_part_is_cited_by_its_printed_sub_heading():
+    """
+    Article 14 letters the ippon evaluations in ne-waza under their sub-heading, and
+    letters another list under another one.
+    """
+    rule = RefereeingRule.IPPON_FOR_A_HOLD
+
+    assert (rule.article, rule.paragraph) == (
+        ArticleNumber(levels=(14,)),
+        "Ippon evaluation in ne-waza a)",
+    )
+
+
+def test_a_single_paragraph_article_is_cited_whole():
+    """
+    Article 16 is one paragraph, cited without a paragraph.
+    """
+    rule = RefereeingRule.WAZA_ARI_AWASETE_IPPON
+
+    assert (rule.article, rule.paragraph) == (ArticleNumber(levels=(16,)), None)
+
+
 # %% publications
 
 

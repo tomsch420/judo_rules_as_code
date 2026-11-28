@@ -6,6 +6,7 @@ moment is derived.
 from __future__ import annotations
 
 import datetime
+from collections import Counter
 from dataclasses import dataclass
 
 from krrood.entity_query_language.factories import (
@@ -17,22 +18,27 @@ from krrood.entity_query_language.factories import (
     variable,
 )
 
-from judo_rules_as_code.contest.athlete import Competitor
+from judo_rules_as_code.contest.athlete import Athlete, Competitor
 from judo_rules_as_code.contest.event import (
     Cancellation,
     ClockAnnouncement,
     ContestPhase,
     ExpressedOpinion,
+    HoldScore,
     Osaekomi,
     RefereeEvent,
+    Score,
     SonoMama,
+    TechnicalScore,
 )
 from judo_rules_as_code.contest.exceptions import (
     AthleteNotInContest,
     CompetitorsLookAlike,
     EventsOutOfChronologicalOrder,
+    HoldScoredTwice,
     OsaekomiAcrossSonoMamaIsUnsettled,
     OsaekomiNotYetAnnounced,
+    ScoreCancellationRuleIsUnsettled,
 )
 from judo_rules_as_code.rulebook.rule import RefereeingRule
 
@@ -54,6 +60,135 @@ class DecidedDuration:
     """
     The rules that decided it, each named once.
     """
+
+
+# %% score tally
+
+
+@dataclass(kw_only=True)
+class DecidedScore:
+    """
+    A standing score with the rules that award it.
+    """
+
+    score: Score
+    """
+    The score the referee gave.
+    """
+
+    rules: list[RefereeingRule]
+    """
+    The rules that award it, each named once.
+    """
+
+
+@dataclass(kw_only=True)
+class DecidedCount:
+    """
+    A number of scores derived from a timeline, with the rules that decided it.
+    """
+
+    count: int
+    """
+    The number of scores.
+    """
+
+    rules: list[RefereeingRule]
+    """
+    The rules that decided it, each named once.
+    """
+
+
+@dataclass(kw_only=True)
+class DecidedIppon:
+    """
+    The scores that give an athlete ippon, with the rules that decided it.
+    """
+
+    scores: list[Score]
+    """
+    The ippon score, or the two waza-ari that make ippon together.
+    """
+
+    rules: list[RefereeingRule]
+    """
+    The rules that decided it, each named once.
+    """
+
+
+@dataclass(kw_only=True)
+class ScoreTally:
+    """
+    The technical scores of one athlete standing at a moment of a contest.
+    """
+
+    athlete: Athlete
+    """
+    The athlete the scores are given to.
+    """
+
+    decided_scores: list[DecidedScore]
+    """
+    The standing scores in the order they were given.
+    """
+
+    def matching_scores(self, *, technical_score: TechnicalScore) -> list[DecidedScore]:
+        """
+        :param technical_score: The score looked for.
+        :return: The standing scores that are that score, in the order they were given.
+        """
+        return [
+            decided
+            for decided in self.decided_scores
+            if decided.score.technical_score is technical_score
+        ]
+
+    def count(self, *, technical_score: TechnicalScore) -> DecidedCount:
+        """
+        :param technical_score: The score counted.
+        :return: How many of the standing scores are that score; yuko are counted on
+            their own, never adding up to waza-ari.
+        """
+        counted = self.matching_scores(technical_score=technical_score)
+        counting_rules = (
+            [RefereeingRule.YUKO_SCORES_ARE_COUNTED]
+            if technical_score is TechnicalScore.YUKO
+            else []
+        )
+        rules = [rule for decided in counted for rule in decided.rules]
+        return DecidedCount(
+            count=len(counted), rules=list(dict.fromkeys(rules + counting_rules))
+        )
+
+    def ippon(self) -> DecidedIppon | None:
+        """
+        :return: The first ippon among the standing scores, an ippon score or a second
+            waza-ari; ``None`` when the athlete has none.
+        """
+        candidates = []
+        ippon_scores = self.matching_scores(technical_score=TechnicalScore.IPPON)
+        if ippon_scores:
+            candidates.append(
+                DecidedIppon(
+                    scores=[ippon_scores[0].score], rules=ippon_scores[0].rules
+                )
+            )
+        waza_ari_scores = self.matching_scores(technical_score=TechnicalScore.WAZA_ARI)[
+            :2
+        ]
+        if len(waza_ari_scores) == 2:
+            rules = [rule for decided in waza_ari_scores for rule in decided.rules]
+            candidates.append(
+                DecidedIppon(
+                    scores=[decided.score for decided in waza_ari_scores],
+                    rules=list(
+                        dict.fromkeys(rules + [RefereeingRule.WAZA_ARI_AWASETE_IPPON])
+                    ),
+                )
+            )
+        if not candidates:
+            return None
+        return min(candidates, key=lambda ippon: ippon.scores[-1].announced_at)
 
 
 # %% phase changes
@@ -249,3 +384,43 @@ class ContestTimeline:
         )
         standing_events = list(standing.evaluate())
         return [event for event in self.events if event in standing_events]
+
+    def score_tally(
+        self, *, athlete: Athlete, moment: datetime.timedelta
+    ) -> ScoreTally:
+        """
+        :param athlete: The athlete whose scores are tallied.
+        :param moment: The real time asked for.
+        :return: The athlete's scores standing at the moment, each with the rules that
+            award it.
+        :raises ScoreCancellationRuleIsUnsettled: When one of the athlete's scores is
+            cancelled by the moment.
+        :raises HoldScoredTwice: When one hold has more than one standing score.
+        """
+        for event in self.events:
+            if event.announced_at > moment:
+                break
+            if (
+                isinstance(event, Cancellation)
+                and isinstance(event.cancelled, Score)
+                and event.cancelled.athlete == athlete
+            ):
+                raise ScoreCancellationRuleIsUnsettled(cancellation=event)
+        scores = [
+            opinion
+            for opinion in self.standing_opinions(moment=moment)
+            if isinstance(opinion, Score) and opinion.athlete == athlete
+        ]
+        hold_score_counts = Counter(
+            score.osaekomi for score in scores if isinstance(score, HoldScore)
+        )
+        for osaekomi, score_count in hold_score_counts.items():
+            if score_count > 1:
+                raise HoldScoredTwice(osaekomi=osaekomi)
+        return ScoreTally(
+            athlete=athlete,
+            decided_scores=[
+                DecidedScore(score=score, rules=score.awarding_rules(timeline=self))
+                for score in scores
+            ],
+        )
