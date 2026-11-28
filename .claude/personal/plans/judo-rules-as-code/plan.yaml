@@ -49,16 +49,17 @@ items:
 
     '
 - id: ijf-provisions-and-editions
-  title: IjfProvision enum and values dated by rulebook edition
+  title: The IJF rules as an enum in code, with values dated by edition
   branch: ijf-provisions-and-editions
   track: rule-sources
   depends_on:
   - repository-scaffold
   status: not started
-  notes: 'IjfProvision: frozen dataclass members (rulebook, edition, article, paragraph, URL) for the
-    Refereeing Rules and the Sport and Organisation Rules. RuleEdition per Olympic cycle with its
-    validity; DatedParameter (valid_from, value, provision) with value_on(date), ORM-mapped. Start
-    with the 2025-2028 edition; earlier editions only where a replayed contest needs them.
+  notes: 'The rules themselves live in code: IjfRule, an enum per rulebook whose members are frozen
+    dataclass instances (rulebook, edition, article, paragraph, title, wording), so code, tests and
+    verbalization reference IjfRule.X directly, never a PDF page. The PDF URL is only the cited source.
+    RuleEdition per Olympic cycle; DatedParameter (valid_from, value, rule) with value_on(date),
+    ORM-mapped. Start with 2025-2028.
 
     '
 - id: contest-event-timeline

@@ -1,12 +1,12 @@
 # Judo rules as code: standing rules
-- An IJF rule is data: a member of the IjfProvision enum (rulebook, edition, article, paragraph, URL), not only a link in a docstring.
+- An IJF rule lives in code as a member of the IjfRule enum (rulebook, edition, article, paragraph, title, wording); everything references the member, never a PDF or a link in a docstring.
 - A value that differs between rulebook editions (contest duration, osaekomi times, shido limit, ranking points, categories) is a DatedParameter asked for its value on the contest date, never a fixed init=False constant.
 - A contest is a timeline of referee events; its scores, time, penalties and winner are derived from it, never stored and edited.
 - A correction, such as one after video review, is an event withdrawing or replacing an earlier one; the timeline keeps what the referee first gave.
 - An exception is declared with its priority over the rule it overrides, as direct hansoku-make over the shido count; precedence is never implied by call order.
-- Every derived outcome (score, penalty, winner, placing, ranking points, qualification) names the provisions that decided it.
+- Every derived outcome (score, penalty, winner, placing, ranking points, qualification) names the IjfRule members that decided it.
 - A rule's condition is written in EQL; a krrood Predicate only where the logic cannot be EQL, or where speed matters more than appearing in the inference explanation.
 - Where the rulebook is ambiguous or silent, the reading stays a blocked item until a referee or the IJF text settles it; the code never guesses.
-- Tests read real rule texts and real contests; the IJF rulebooks are linked, not committed, unless their terms allow keeping them.
+- Tests read real contests; the rule wording is the IjfRule enum's, and the IJF PDFs are never committed, only cited as each member's source.
 - Borrow the ideas of Catala (exceptions with priority), OpenFisca (dated parameters) and LegalRuleML (provision traceability); adopt none of them as a dependency.
 - krrood's agent rules hold, with this repository's own in agent_rules.py, generated into AGENTS.md as business_consulting does.
