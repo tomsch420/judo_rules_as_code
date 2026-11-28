@@ -53,8 +53,10 @@ class Provision:
 
     paragraph: str | None
     """
-    The paragraph's number or letter as the rulebook writes it, or its position in the
-    article where the rulebook numbers none; ``None`` for the whole article.
+    The paragraph's number or letter as the rulebook writes it; where the article prints
+    a sub-heading instead, that sub-heading with the letter below it, such as ``Ippon
+    evaluation in ne-waza a)``; where it prints neither, the paragraph's position in the
+    article; ``None`` for the whole article.
     """
 
     title: str
@@ -229,6 +231,129 @@ class RefereeingRule(InternationalJudoFederationRule):
     )
     """
     Sore-made ends the contest.
+    """
+    IPPON_FOR_A_THROW = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(14,)),
+        "1",
+        "Ippon",
+        "Ippon will be given when the athlete throws his opponent on the back, applying "
+        "a technique or countering his opponent’s attacking technique, with "
+        "considerable ability with maximum efficiency (*).",
+    )
+    """
+    A throw on the back with speed, force and control scores ippon.
+    """
+    IPPON_FOR_A_HOLD = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(14,)),
+        "Ippon evaluation in ne-waza a)",
+        "Ippon",
+        "When an athlete holds with osaekomi-waza the other athlete, who is unable to "
+        "get away for 20 seconds after the announcement of “Osaekomi!”.",
+    )
+    """
+    A hold the held athlete cannot escape for the osaekomi time of ippon scores ippon.
+    """
+    IPPON_FOR_GIVING_UP = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(14,)),
+        "Ippon evaluation in ne-waza b)",
+        "Ippon",
+        "When an athlete gives up by tapping twice (2) or more with his hand or foot or "
+        "says “Maitta!” (I give up!) generally because of osaekomi-waza, shime-waza or "
+        "kansetsu-waza.",
+    )
+    """
+    The opponent of an athlete who gives up scores ippon.
+    """
+    IPPON_FOR_LOSS_OF_CONSCIOUSNESS = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(14,)),
+        "Ippon evaluation in ne-waza c)",
+        "Ippon",
+        "When an athlete loses consciousness due to osaekomi-waza, shime-waza or "
+        "kansetsu-waza.",
+    )
+    """
+    The opponent of an athlete who loses consciousness scores ippon.
+    """
+    WAZA_ARI_FOR_A_THROW = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(15,)),
+        "Evaluation of the points in tachi-waza",
+        "Waza-ari and Yuko",
+        "The referee shall announce waza-ari (a near ippon) when in his opinion the "
+        "applied technique corresponds to the following criteria: • Landing more than "
+        "90 degrees of the shoulder axis but not on the back. • A score will be given "
+        "for a whole side of the body landing even when the elbow is out. Only the "
+        "shoulder position must be considered. Everything that is out of this range "
+        "will be yuko or no score. • When the four ippon criteria (speed, force, on the "
+        "back and skilfully controlled until the end of the landing) are not fully "
+        "achieved.",
+    )
+    """
+    A throw that lands beyond the side but not on the back, or misses an ippon
+    criterion, scores waza-ari.
+    """
+    WAZA_ARI_FOR_A_HOLD = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(15,)),
+        "Waza-ari evaluation in ne-waza",
+        "Waza-ari and Yuko",
+        "When an athlete holds the other athlete with osaekomi-waza, after "
+        "“Osaekomi!” for 10 seconds or more, but less than 20 seconds (10-19 seconds).",
+    )
+    """
+    A hold between the osaekomi times of waza-ari and of ippon scores waza-ari.
+    """
+    YUKO_FOR_A_THROW = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(15,)),
+        "YUKO",
+        "Waza-ari and Yuko",
+        "Yuko in tachi-waza is defined as: • Side landing (90 degrees) or more to the "
+        "front landing. • Landing on upper back • Landing on the side on the shoulder "
+        "axis and one elbow or one hand. • Landing on both buttocks, close to 90 "
+        "degrees to the front, 90 degrees or more to the rear (yuko and no shido). • "
+        "Landing on one buttock, with or without touching with elbow-elbows and/or "
+        "arm-arms the mat. • Landing on the neck.",
+    )
+    """
+    A throw that lands on the side, the upper back, a buttock or the neck scores yuko.
+    """
+    YUKO_FOR_A_HOLD = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(15,)),
+        "Yuko evaluation in ne-waza",
+        "Waza-ari and Yuko",
+        "When an athlete holds the other athlete with osaekomi-waza, after "
+        "“Osaekomi!” is announced for 5 seconds or more, but less than 10 seconds (5-9 "
+        "seconds).",
+    )
+    """
+    A hold between the osaekomi times of yuko and of waza-ari scores yuko.
+    """
+    YUKO_SCORES_ARE_COUNTED = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(15,)),
+        "Yuko evaluation in ne-waza",
+        "Waza-ari and Yuko",
+        "Yuko scores are counted (1, 2, 3, etc.) but they do not add up to waza-ari.",
+    )
+    """
+    Yuko are counted, and no number of them makes a waza-ari.
+    """
+    WAZA_ARI_AWASETE_IPPON = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(16,)),
+        None,
+        "Waza-ari-awasete-ippon",
+        "Should one athlete gain a second waza-ari in the contest, the referee shall "
+        "announce waza-ari-awasete-ippon (two waza-ari score ippon).",
+    )
+    """
+    A second waza-ari in the contest makes ippon.
     """
     OSAEKOMI_TIME_CONTINUES = (
         RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,

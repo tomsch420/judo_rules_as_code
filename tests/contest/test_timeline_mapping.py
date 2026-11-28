@@ -4,6 +4,7 @@ Contest timelines stored in and read back from the database.
 
 from __future__ import annotations
 
+import pytest
 from krrood.ormatic.data_access_objects.helper import to_dao
 
 from judo_rules_as_code.contest.timeline import ContestTimeline
@@ -29,3 +30,26 @@ def test_a_timeline_reads_back_with_its_events_and_cancellations(
 
     assert restored == waza_ari_replaced_by_yuko
     assert restored.events[4].cancelled is restored.events[1]
+
+
+@pytest.mark.parametrize(
+    "timeline_fixture", ["two_waza_ari_and_three_yuko", "choke_given_up"]
+)
+def test_a_timeline_reads_back_with_its_scores(
+    in_memory_testing_session, request: pytest.FixtureRequest, timeline_fixture: str
+):
+    """
+    Throw, hold and ippon-only scores read back as they were given, a hold score
+    pointing at its Osaekomi.
+    """
+    from judo_rules_as_code.object_relational_mapping.ormatic_interface import (
+        ContestTimelineDAO,
+    )
+
+    timeline = request.getfixturevalue(timeline_fixture)
+    in_memory_testing_session.add(to_dao(timeline))
+    in_memory_testing_session.commit()
+
+    restored = in_memory_testing_session.query(ContestTimelineDAO).one().from_dao()
+
+    assert restored == timeline

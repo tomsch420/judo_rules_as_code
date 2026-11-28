@@ -17,6 +17,7 @@ if TYPE_CHECKING:
         Cancellation,
         ClockAnnouncement,
         ContestPhase,
+        HoldScore,
         Osaekomi,
         RefereeEvent,
     )
@@ -209,4 +210,107 @@ class OsaekomiAcrossSonoMamaIsUnsettled(DataclassException):
         return (
             "Ask for a moment before the Sono-mama, or settle the reading with a "
             "referee or the International Judo Federation's text first."
+        )
+
+
+# %% scores
+
+
+@dataclass(kw_only=True)
+class HoldScoreDisagreesWithOsaekomiTime(DataclassException):
+    """
+    A score for a hold that is not the one its osaekomi time earns.
+    """
+
+    score: HoldScore
+    """
+    The score given.
+    """
+
+    osaekomi_time: datetime.timedelta
+    """
+    The time the hold had lasted by the score's announcement.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The {self.score.technical_score} at {self.score.announced_at} is given "
+            f"for a hold of {self.osaekomi_time}, which does not earn it."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Check the Osaekomi, the announcement that ended the hold and the score "
+            "against the contest's record."
+        )
+
+
+@dataclass(kw_only=True)
+class HoldScoreForTheHeldAthlete(DataclassException):
+    """
+    A score for a hold given to the athlete held.
+    """
+
+    score: HoldScore
+    """
+    The score given.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The {self.score.technical_score} at {self.score.announced_at} is given "
+            f"to {self.score.athlete.given_name} {self.score.athlete.family_name}, "
+            f"who is held by the Osaekomi at {self.score.osaekomi.announced_at}."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Give the score of a hold to the athlete holding."
+
+
+@dataclass(kw_only=True)
+class HoldScoredTwice(DataclassException):
+    """
+    One hold with more than one standing score.
+    """
+
+    osaekomi: Osaekomi
+    """
+    The Osaekomi that started the hold.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The hold announced at {self.osaekomi.announced_at} has more than one "
+            f"standing score."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Give the hold the one score of its osaekomi time, cancelling any other "
+            "given for it."
+        )
+
+
+@dataclass(kw_only=True)
+class ScoreCancellationRuleIsUnsettled(DataclassException):
+    """
+    A tally across a cancelled score, which would have to name the paragraph of the
+    cancellation gesture that the refereeing rules do not number.
+    """
+
+    cancellation: Cancellation
+    """
+    The cancellation of the score.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The cancellation at {self.cancellation.announced_at} withdraws a score, "
+            f"and which paragraph of Article 4 cancels it is not settled."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Ask for a moment before the cancellation, or settle the paragraph with "
+            "the International Judo Federation's text first."
         )
