@@ -40,26 +40,11 @@ tracks:
   name: Ranking and qualification
   wave: tournament
 items:
-- id: contest-event-timeline
-  title: A contest as a timeline of referee events with derived state
-  branch: contest-event-timeline
-  track: contest-rules
-  pull_request_number: 5
-  session: local Claude Code session 2bc02dda-b4bc-4027-91d5-edb3e9c1ecca
-  depends_on: []
-  status: in progress
-  notes: 'Events with contest time: hajime, matte, sono-mama, yoshi, osaekomi, toketa, score,
-    shido, medical call, soremade. Contest time runs only between hajime and matte. A video-review
-    correction withdraws or replaces an earlier event and never edits it. State at any moment
-    is derived (event calculus); nothing stores a running score.
-
-    '
 - id: scores-and-osaekomi
   title: Ippon, waza-ari and osaekomi durations as rules
   branch: scores-and-osaekomi
   track: contest-rules
-  depends_on:
-  - contest-event-timeline
+  depends_on: []
   status: not started
   notes: 'Score rules with their articles: what a throw, hold, choke or armlock scores; osaekomi
     times per edition from DatedParameter; waza-ari accumulation as the edition states it.
@@ -70,8 +55,7 @@ items:
   title: Shido, hansoku-make and their consequences, with declared priority
   branch: penalties-and-hansoku-make
   track: contest-rules
-  depends_on:
-  - contest-event-timeline
+  depends_on: []
   status: not started
   notes: 'Shido count to hansoku-make per edition; direct hansoku-make as an exception with
     priority over the count (Catala style), and whether it bars the athlete from the rest
@@ -158,8 +142,7 @@ items:
   title: Medical assistance and coaching rules in the contest timeline
   branch: medical-and-coaching-rules
   track: organisation
-  depends_on:
-  - contest-event-timeline
+  depends_on: []
   status: not started
   notes: 'Medical calls, bleeding and the doctor''s intervention as timeline events with their
     consequences; when a coach may coach and the penalty when they may not; the coach''s dress
