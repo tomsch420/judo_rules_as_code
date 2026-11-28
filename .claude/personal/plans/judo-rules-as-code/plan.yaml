@@ -1,11 +1,12 @@
 schema_version: 1
 id: judo-rules-as-code
 title: Judo rules as code
-description: 'Model the IJF rulebooks as first-class data on krrood: articles as an enum, values
-  dated by the Olympic-cycle edition that states them, a contest as a timeline of referee events
-  whose scores, penalties and winner are derived, exceptions declared with priority, and the
-  Sport and Organisation Rules and World Ranking List on top. Every derived outcome traces to the
-  articles that decided it. Readings the rulebook leaves open wait for a referee''s confirmation.
+description: 'Model the IJF rulebooks as first-class data on krrood: articles as an enum,
+  values dated by the Olympic-cycle edition that states them, a contest as a timeline of referee
+  events whose scores, penalties and winner are derived, exceptions declared with priority,
+  and the Sport and Organisation Rules and World Ranking List on top. Every derived outcome
+  traces to the articles that decided it. Readings the rulebook leaves open wait for a referee''s
+  confirmation.
 
   '
 default_repository: tomsch420/judo_rules_as_code
@@ -16,10 +17,12 @@ waves:
   description: The repository, the IJF articles and the dated values of each edition
 - id: contest
   name: The contest as events
-  description: A contest's timeline, then scores, penalties, time and golden score derived from it
+  description: A contest's timeline, then scores, penalties, time and golden score derived
+    from it
 - id: tournament
   name: Tournament and ranking
-  description: The Sport and Organisation Rules and the World Ranking List on top of contest outcomes
+  description: The Sport and Organisation Rules and the World Ranking List on top of contest
+    outcomes
 tracks:
 - id: rule-sources
   name: Rule sources
@@ -37,31 +40,18 @@ tracks:
   name: Ranking and qualification
   wave: tournament
 items:
-- id: repository-scaffold
-  title: Package, krrood agent rules, CI and generated ORM
-  branch: repository-scaffold
-  track: rule-sources
-  pull_request_number: 3
-  session: local Claude Code session da5ab4ad-48e7-4db4-a16d-24a6a7eb4a6e
-  depends_on: []
-  status: in progress
-  notes: 'pyproject with krrood, probabilistic_model and random_events from the cram2 checkout as
-    business_consulting''s CI installs them; agent_rules.py and the generated AGENTS.md; pre-commit
-    running krrood format and check; a generate_orm script run by conftest; CI on the whole suite.
-
-    '
 - id: ijf-provisions-and-editions
   title: The IJF rules as an enum in code, with values dated by edition
   branch: ijf-provisions-and-editions
   track: rule-sources
-  depends_on:
-  - repository-scaffold
+  depends_on: []
   status: not started
-  notes: 'The rules themselves live in code: InternationalJudoFederationRule, an enum per rulebook whose members are frozen
-    dataclass instances (rulebook, edition, article, paragraph, title, wording), so code, tests and
-    verbalization reference InternationalJudoFederationRule.X directly, never a PDF page. The PDF URL is only the cited source.
-    RuleEdition per Olympic cycle; DatedParameter (valid_from, value, rule) with value_on(date),
-    ORM-mapped. Start with 2025-2028.
+  notes: 'The rules themselves live in code: InternationalJudoFederationRule, an enum per
+    rulebook whose members are frozen dataclass instances (rulebook, edition, article, paragraph,
+    title, wording), so code, tests and verbalization reference InternationalJudoFederationRule.X
+    directly, never a PDF page. The PDF URL is only the cited source. RuleEdition per Olympic
+    cycle; DatedParameter (valid_from, value, rule) with value_on(date), ORM-mapped. Start
+    with 2025-2028.
 
     '
 - id: contest-event-timeline
@@ -71,10 +61,10 @@ items:
   depends_on:
   - ijf-provisions-and-editions
   status: not started
-  notes: 'Events with contest time: hajime, matte, sono-mama, yoshi, osaekomi, toketa, score, shido,
-    medical call, soremade. Contest time runs only between hajime and matte. A video-review correction
-    withdraws or replaces an earlier event and never edits it. State at any moment is derived (event
-    calculus); nothing stores a running score.
+  notes: 'Events with contest time: hajime, matte, sono-mama, yoshi, osaekomi, toketa, score,
+    shido, medical call, soremade. Contest time runs only between hajime and matte. A video-review
+    correction withdraws or replaces an earlier event and never edits it. State at any moment
+    is derived (event calculus); nothing stores a running score.
 
     '
 - id: scores-and-osaekomi
@@ -85,8 +75,8 @@ items:
   - contest-event-timeline
   status: not started
   notes: 'Score rules with their articles: what a throw, hold, choke or armlock scores; osaekomi
-    times per edition from DatedParameter; waza-ari accumulation as the edition states it. Each derived
-    score keeps the provision that awarded it.
+    times per edition from DatedParameter; waza-ari accumulation as the edition states it.
+    Each derived score keeps the provision that awarded it.
 
     '
 - id: penalties-and-hansoku-make
@@ -96,9 +86,10 @@ items:
   depends_on:
   - contest-event-timeline
   status: not started
-  notes: 'Shido count to hansoku-make per edition; direct hansoku-make as an exception with priority
-    over the count (Catala style), and whether it bars the athlete from the rest of the tournament
-    (spirit of judo) or only the contest. Prohibited acts as an enum, each with its article and penalty.
+  notes: 'Shido count to hansoku-make per edition; direct hansoku-make as an exception with
+    priority over the count (Catala style), and whether it bars the athlete from the rest
+    of the tournament (spirit of judo) or only the contest. Prohibited acts as an enum, each
+    with its article and penalty.
 
     '
 - id: contest-time-and-golden-score
@@ -109,9 +100,9 @@ items:
   - scores-and-osaekomi
   - penalties-and-hansoku-make
   status: not started
-  notes: 'Contest duration per category and edition; end at ippon, hansoku-make or time; golden score
-    and what decides it; withdrawal, injury (kiken-gachi, fusen-gachi). The ContestOutcome names the
-    winner, how they won and every provision that decided it.
+  notes: 'Contest duration per category and edition; end at ippon, hansoku-make or time; golden
+    score and what decides it; withdrawal, injury (kiken-gachi, fusen-gachi). The ContestOutcome
+    names the winner, how they won and every provision that decided it.
 
     '
 - id: rule-verbalization
@@ -121,9 +112,10 @@ items:
   depends_on:
   - penalties-and-hansoku-make
   status: not started
-  notes: 'krrood verbalization renders each rule as "If ..., then ..., unless ...", naming its IJF
-    article, so a referee can check it against the rulebook. Settle in kickoff what goes upstream into
-    krrood (RDR refinements as "unless") and what stays here. Each phrase tested against its rule.
+  notes: 'krrood verbalization renders each rule as "If ..., then ..., unless ...", naming
+    its IJF article, so a referee can check it against the rulebook. Settle in kickoff what
+    goes upstream into krrood (RDR refinements as "unless") and what stays here. Each phrase
+    tested against its rule.
 
     '
 - id: contest-replay-evaluation
@@ -133,9 +125,10 @@ items:
   depends_on:
   - contest-time-and-golden-score
   status: blocked
-  notes: 'Read recorded contests (scores, penalties, times) from a published source and replay them
-    through the timeline; report every contest whose derived outcome differs from the official one, and
-    which rule caused it. Keep only data whose terms allow it, with a README naming the source.
+  notes: 'Read recorded contests (scores, penalties, times) from a published source and replay
+    them through the timeline; report every contest whose derived outcome differs from the
+    official one, and which rule caused it. Keep only data whose terms allow it, with a README
+    naming the source.
 
     '
   blockers:
@@ -147,9 +140,9 @@ items:
   depends_on:
   - ijf-provisions-and-editions
   status: not started
-  notes: 'Categories per age group and sex as dated values; the official weigh-in and the random
-    weigh-in with its tolerance; the consequence of failing either. An athlete''s eligibility for a
-    category on a date is derived with its provisions.
+  notes: 'Categories per age group and sex as dated values; the official weigh-in and the
+    random weigh-in with its tolerance; the consequence of failing either. An athlete''s eligibility
+    for a category on a date is derived with its provisions.
 
     '
 - id: judogi-control
@@ -159,9 +152,9 @@ items:
   depends_on:
   - ijf-provisions-and-editions
   status: not started
-  notes: 'Measurements (sleeve length and gap, jacket, belt, back number, IJF label) as typed fields
-    with units; each requirement a rule with its article; a control returns every requirement a judogi
-    fails, not the first.
+  notes: 'Measurements (sleeve length and gap, jacket, belt, back number, IJF label) as typed
+    fields with units; each requirement a rule with its article; a control returns every requirement
+    a judogi fails, not the first.
 
     '
 - id: draw-seeding-and-repechage
@@ -172,8 +165,8 @@ items:
   - contest-time-and-golden-score
   status: not started
   notes: 'Seeds placed by ranking position as the SOR states, taken as input until world-ranking-points
-    lands; the bracket, repechage for losers of the quarter-final winners, two bronze medals; final
-    placings derived from contest outcomes. Team events left for a later item.
+    lands; the bracket, repechage for losers of the quarter-final winners, two bronze medals;
+    final placings derived from contest outcomes. Team events left for a later item.
 
     '
 - id: medical-and-coaching-rules
@@ -184,7 +177,8 @@ items:
   - contest-event-timeline
   status: not started
   notes: 'Medical calls, bleeding and the doctor''s intervention as timeline events with their
-    consequences; when a coach may coach and the penalty when they may not; the coach''s dress code.
+    consequences; when a coach may coach and the penalty when they may not; the coach''s dress
+    code.
 
     '
 - id: world-ranking-points
@@ -194,9 +188,9 @@ items:
   depends_on:
   - draw-seeding-and-repechage
   status: not started
-  notes: 'Points per event tier and placing as dated values; the share a result keeps as it ages;
-    which results count. The ranking on a date is derived from placings, each entry naming the event
-    and provision behind its points. Feeds the seeding of draw-seeding-and-repechage.
+  notes: 'Points per event tier and placing as dated values; the share a result keeps as it
+    ages; which results count. The ranking on a date is derived from placings, each entry
+    naming the event and provision behind its points. Feeds the seeding of draw-seeding-and-repechage.
 
     '
 - id: olympic-qualification
@@ -206,8 +200,8 @@ items:
   depends_on:
   - world-ranking-points
   status: not started
-  notes: 'The qualification system of the cycle: direct places by ranking, continental quotas, one
-    athlete per nation per category, host and universality places. The qualified list on the cut-off
-    date is derived, each place naming its rule.
+  notes: 'The qualification system of the cycle: direct places by ranking, continental quotas,
+    one athlete per nation per category, host and universality places. The qualified list
+    on the cut-off date is derived, each place naming its rule.
 
     '
