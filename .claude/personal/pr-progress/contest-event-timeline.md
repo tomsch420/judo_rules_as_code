@@ -3,7 +3,7 @@
 - Follow-ups proposed on #1: real-contest fixture, osaekomi across sono-mama, cancellation gesture citation (all blocked).
 
 ## Done
-- 42a7367: contest package + 19 tests; rulebook (13) and top-level (5) tests pass against cram2/main @ 2c89f08; krrood format/check clean; AGENTS.md unchanged.
+- 42a7367: contest package + 19 tests; 8d4673c: AthleteMarking (judogi white/blue, belt white/red), 22 tests; rulebook (13) and top-level (5) tests pass against cram2/main @ 2c89f08; krrood format/check clean; AGENTS.md unchanged.
 - Owner decided: tests build their timelines (departure from "tests read real contests").
 
 ## Next
