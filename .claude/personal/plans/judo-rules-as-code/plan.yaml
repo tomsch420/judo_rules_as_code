@@ -57,9 +57,9 @@ items:
   depends_on:
   - repository-scaffold
   status: not started
-  notes: 'The rules themselves live in code: IjfRule, an enum per rulebook whose members are frozen
+  notes: 'The rules themselves live in code: InternationalJudoFederationRule, an enum per rulebook whose members are frozen
     dataclass instances (rulebook, edition, article, paragraph, title, wording), so code, tests and
-    verbalization reference IjfRule.X directly, never a PDF page. The PDF URL is only the cited source.
+    verbalization reference InternationalJudoFederationRule.X directly, never a PDF page. The PDF URL is only the cited source.
     RuleEdition per Olympic cycle; DatedParameter (valid_from, value, rule) with value_on(date),
     ORM-mapped. Start with 2025-2028.
 
