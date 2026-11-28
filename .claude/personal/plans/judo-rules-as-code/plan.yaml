@@ -41,8 +41,10 @@ items:
   title: Package, krrood agent rules, CI and generated ORM
   branch: repository-scaffold
   track: rule-sources
+  pull_request_number: 3
+  session: local Claude Code session da5ab4ad-48e7-4db4-a16d-24a6a7eb4a6e
   depends_on: []
-  status: not started
+  status: in progress
   notes: 'pyproject with krrood, probabilistic_model and random_events from the cram2 checkout as
     business_consulting''s CI installs them; agent_rules.py and the generated AGENTS.md; pre-commit
     running krrood format and check; a generate_orm script run by conftest; CI on the whole suite.
