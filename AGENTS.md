@@ -192,9 +192,13 @@
 - When you work in a fork, never push to the upstream repository - no branch, no tag, whatever the reason. Push only to the fork; work reaches upstream only through a pull request opened from the fork. Before any push, read the full, untruncated `git remote -v` output and confirm the target remote is the fork
 - Never comment on or modify pull requests on the upstream repository unless the user has explicitly allowed it - through existing personal notes or instructions, or by accepting when you ask
 
+# Abbreviations
+<!-- from AbbreviationsRules in agent_rules.py -->
+- No abbreviation anywhere in the code: identifiers, module and file names, docstrings, comments and rule wording. The International Judo Federation is named in full, never `IJF`; an object-relational mapping is never an `ORM`. Only a name a dependency gives stays as it is, such as `krrood.ormatic`, `sqlalchemy.orm` or `ormatic_interface.py`
+
 # Conditions
 <!-- from ConditionsRules in agent_rules.py -->
-- A rule's condition is written in EQL; a krrood `Predicate` only where the logic cannot be EQL, or where speed matters more than appearing in the inference explanation
+- A rule's condition is written in krrood's entity query language; a krrood `Predicate` only where the logic cannot be written in it, or where speed matters more than appearing in the inference explanation
 - Borrow the ideas of Catala (exceptions with priority), OpenFisca (dated parameters) and LegalRuleML (provision traceability); adopt none of them as a dependency
 
 # Contests
@@ -212,15 +216,15 @@
 
 # Generated files
 <!-- from GeneratedFilesRules in agent_rules.py -->
-- Nothing a program writes is tracked, and CI fails if `ormatic_interface.py` is committed. The exception is `AGENTS.md`, read by agents from the checkout; a test fails when it is not what `krrood agents-md` generates. Never edit it: change a rule in `agent_rules.py` and regenerate it
-- Build the ORM interface with `python scripts/generate_orm.py`, or let the test session do it: `tests/conftest.py` runs that script before any test imports it
+- Nothing a program writes is tracked, and the continuous integration fails if `ormatic_interface.py` is committed. The exception is `AGENTS.md`, read by agents from the checkout; a test fails when it is not what `krrood agents-md` generates. Never edit it: change a rule in `agent_rules.py` and regenerate it
+- Build the object-relational mapping with `python scripts/generate_object_relational_mapping.py`, or let the test session do it: `tests/conftest.py` runs that script before any test imports it
 
-# Ijf rules
-<!-- from IjfRulesRules in agent_rules.py -->
-- An IJF rule lives in code as a member of the `IjfRule` enum (rulebook, edition, article, paragraph, title, wording); everything references the member, never a PDF or a link in a docstring
-- Every derived outcome (score, penalty, winner, placing, ranking points, qualification) names the `IjfRule` members that decided it
-- Where the rulebook is ambiguous or silent, the reading stays a blocked plan item until a referee or the IJF text settles it; the code never guesses
+# Rulebook
+<!-- from RulebookRules in agent_rules.py -->
+- A rule of the International Judo Federation lives in code as a member of the `InternationalJudoFederationRule` enum (rulebook, edition, article, paragraph, title, wording); everything references the member, never a rulebook document or a link in a docstring
+- Every derived outcome (score, penalty, winner, placing, ranking points, qualification) names the `InternationalJudoFederationRule` members that decided it
+- Where the rulebook is ambiguous or silent, the reading stays a blocked plan item until a referee or the International Judo Federation's text settles it; the code never guesses
 
 # Tests
 <!-- from TestsRules in agent_rules.py -->
-- Tests read real contests; the rule wording is the `IjfRule` enum's, and the IJF PDFs are never committed, only cited as each member's source
+- Tests read real contests; the rule wording is the `InternationalJudoFederationRule` enum's, and the International Judo Federation's rulebook documents are never committed, only cited as each member's source

@@ -1,3 +1,3 @@
 """
-The IJF judo rules as code.
+The International Judo Federation's judo rules as code.
 """

@@ -7,28 +7,47 @@ from __future__ import annotations
 
 from krrood.development_tools.agents.rule import Section
 
-# %% IJF rules
+# %% rulebook
 
 
-class IjfRulesRules(Section):
+class RulebookRules(Section):
     """
-    The rules on how an IJF rule stands in code and is traced to its source.
+    The rules on how a rule of the International Judo Federation stands in code and is
+    traced to its source.
     """
 
-    A_RULE_IS_AN_IJF_RULE_MEMBER = (
-        "An IJF rule lives in code as a member of the `IjfRule` enum (rulebook, edition, "
-        "article, paragraph, title, wording); everything references the member, never a PDF "
-        "or a link in a docstring"
+    A_RULE_IS_AN_INTERNATIONAL_JUDO_FEDERATION_RULE_MEMBER = (
+        "A rule of the International Judo Federation lives in code as a member of the "
+        "`InternationalJudoFederationRule` enum (rulebook, edition, article, paragraph, "
+        "title, wording); everything references the member, never a rulebook document or "
+        "a link in a docstring"
     )
 
     EVERY_OUTCOME_NAMES_ITS_RULES = (
         "Every derived outcome (score, penalty, winner, placing, ranking points, "
-        "qualification) names the `IjfRule` members that decided it"
+        "qualification) names the `InternationalJudoFederationRule` members that decided it"
     )
 
     NEVER_GUESS_AN_AMBIGUOUS_RULE = (
         "Where the rulebook is ambiguous or silent, the reading stays a blocked plan item "
-        "until a referee or the IJF text settles it; the code never guesses"
+        "until a referee or the International Judo Federation's text settles it; the code never guesses"
+    )
+
+
+# %% abbreviations
+
+
+class AbbreviationsRules(Section):
+    """
+    The rules on abbreviations, which krrood's naming rules forbid in identifiers.
+    """
+
+    NO_ABBREVIATION_ANYWHERE_IN_THE_CODE = (
+        "No abbreviation anywhere in the code: identifiers, module and file names, "
+        "docstrings, comments and rule wording. The International Judo Federation is named "
+        "in full, never `IJF`; an object-relational mapping is never an `ORM`. Only a name a "
+        "dependency gives stays as it is, such as `krrood.ormatic`, `sqlalchemy.orm` or "
+        "`ormatic_interface.py`"
     )
 
 
@@ -88,9 +107,9 @@ class ConditionsRules(Section):
     The rules on how a rule's condition is written.
     """
 
-    WRITE_A_CONDITION_IN_EQL = (
-        "A rule's condition is written in EQL; a krrood `Predicate` only where the logic "
-        "cannot be EQL, or where speed matters more than appearing in the inference "
+    WRITE_A_CONDITION_IN_THE_ENTITY_QUERY_LANGUAGE = (
+        "A rule's condition is written in krrood's entity query language; a krrood "
+        "`Predicate` only where the logic cannot be written in it, or where speed matters more than appearing in the inference "
         "explanation"
     )
 
@@ -110,8 +129,9 @@ class TestsRules(Section):
     """
 
     TESTS_READ_REAL_CONTESTS = (
-        "Tests read real contests; the rule wording is the `IjfRule` enum's, and the IJF "
-        "PDFs are never committed, only cited as each member's source"
+        "Tests read real contests; the rule wording is the "
+        "`InternationalJudoFederationRule` enum's, and the International Judo Federation's "
+        "rulebook documents are never committed, only cited as each member's source"
     )
 
 
@@ -124,13 +144,14 @@ class GeneratedFilesRules(Section):
     """
 
     NEVER_TRACK_WHAT_A_PROGRAM_WRITES = (
-        "Nothing a program writes is tracked, and CI fails if `ormatic_interface.py` is "
+        "Nothing a program writes is tracked, and the continuous integration fails if `ormatic_interface.py` is "
         "committed. The exception is `AGENTS.md`, read by agents from the checkout; a test "
         "fails when it is not what `krrood agents-md` generates. Never edit it: change a "
         "rule in `agent_rules.py` and regenerate it"
     )
 
-    BUILD_THE_ORM_INTERFACE = (
-        "Build the ORM interface with `python scripts/generate_orm.py`, or let the test "
+    BUILD_THE_OBJECT_RELATIONAL_MAPPING = (
+        "Build the object-relational mapping with "
+        "`python scripts/generate_object_relational_mapping.py`, or let the test "
         "session do it: `tests/conftest.py` runs that script before any test imports it"
     )

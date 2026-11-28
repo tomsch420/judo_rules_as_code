@@ -1,5 +1,5 @@
 """
-Generates the ORM classes of the package from its dataclasses.
+Generates the object-relational mapping classes of the package from its dataclasses.
 
 ORMatic maps a dataclass to a table by itself; a class it cannot map is mapped by hand,
 as an :class:`AlternativeMapping`.
@@ -19,20 +19,21 @@ from krrood.ormatic.ormatic import ORMatic
 from krrood.utils import recursive_subclasses
 
 import judo_rules_as_code
-import judo_rules_as_code.orm
+import judo_rules_as_code.object_relational_mapping
 
 # %% generation
 
 
 @dataclass(kw_only=True)
-class OrmGeneration:
+class ObjectRelationalMappingGeneration:
     """
-    Writes the package's ORM interface from its dataclasses.
+    Writes the package's object-relational mapping interface from its dataclasses.
     """
 
     interface_path: Path = field(
         default_factory=lambda: (
-            Path(judo_rules_as_code.orm.__file__).parent / "ormatic_interface.py"
+            Path(judo_rules_as_code.object_relational_mapping.__file__).parent
+            / "ormatic_interface.py"
         )
     )
     """
@@ -41,14 +42,14 @@ class OrmGeneration:
 
     def mapped_classes(self) -> set[type]:
         """
-        The package's dataclasses mapped to tables: all but the ORM's own classes, the
-        hand-written mappings and the enums, which a column holds.
+        The package's dataclasses mapped to tables: all but the mapping's own classes,
+        the hand-written mappings and the enums, which a column holds.
 
         An enum whose members carry data is a dataclass too, and its table could never
         be read back from.
         """
         candidates = set(classes_of_package(judo_rules_as_code)) - set(
-            classes_of_package(judo_rules_as_code.orm)
+            classes_of_package(judo_rules_as_code.object_relational_mapping)
         )
         return {
             mapped
@@ -90,4 +91,4 @@ class OrmGeneration:
 
 
 if __name__ == "__main__":
-    OrmGeneration().write_interface()
+    ObjectRelationalMappingGeneration().write_interface()

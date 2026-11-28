@@ -33,7 +33,7 @@ def test_agents_md_holds_this_repositorys_rules():
     """
     text = (repository_root() / "AGENTS.md").read_text(encoding="utf-8")
 
-    assert "from IjfRulesRules in agent_rules.py" in text
+    assert "from RulebookRules in agent_rules.py" in text
 
 
 def test_claude_md_points_claude_at_agents_md():

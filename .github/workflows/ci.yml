@@ -1,4 +1,4 @@
-name: CI
+name: Continuous integration
 
 on:
   push:
@@ -49,8 +49,8 @@ jobs:
       - run: |
           tracked=$(git ls-files -- '*/ormatic_interface.py')
           if [ -n "$tracked" ]; then
-            echo "These generated ORM interface files must not be tracked:"
+            echo "These generated object-relational mapping files must not be tracked:"
             echo "$tracked"
-            echo "Untrack them with 'git rm --cached', and build them with scripts/generate_orm.py."
+            echo "Untrack them with 'git rm --cached', and build them with scripts/generate_object_relational_mapping.py."
             exit 1
           fi
