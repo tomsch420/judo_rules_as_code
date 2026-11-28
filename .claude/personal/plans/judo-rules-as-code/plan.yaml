@@ -44,8 +44,10 @@ items:
   title: The IJF rules as an enum in code, with values dated by edition
   branch: ijf-provisions-and-editions
   track: rule-sources
+  pull_request_number: 4
+  session: local session ca64e3cb-7afd-48a6-99bb-0350404c243c
   depends_on: []
-  status: not started
+  status: in progress
   notes: 'The rules themselves live in code: InternationalJudoFederationRule, an enum per
     rulebook whose members are frozen dataclass instances (rulebook, edition, article, paragraph,
     title, wording), so code, tests and verbalization reference InternationalJudoFederationRule.X
