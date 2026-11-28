@@ -1,12 +1,10 @@
 ## Plan
-- Rules: RefereeingRule members for Art. 11.1, 12.2, 12.3, 17, 4 (cancellation), verbatim.
-- contest/event.py: announcements (frozen dataclasses), Score/Shido as expressed opinions, Cancellation.
-- contest/timeline.py: standing events (EQL), contest time, osaekomi time, each naming its rules; exceptions for out-of-order announcements and osaekomi across sono-mama.
-- Tests first: built timelines per behaviour, plus an object-relational round trip.
+- Rules (Art. 11.1, 12.2, 12.3, 13.1, 17 ¶6), events, Cancellation, ContestTimeline with phase, contest time, osaekomi time, standing opinions. All done in 42a7367.
+- Follow-ups proposed on #1: real-contest fixture, osaekomi across sono-mama, cancellation gesture citation (all blocked).
 
 ## Done
-- Bootstrap: branch, draft PR #5, item recorded as in progress.
-- Owner decided: tests build their timelines; a blocked follow-up asks for a real contest transcribed from video.
+- 42a7367: contest package + 19 tests; rulebook (13) and top-level (5) tests pass against cram2/main @ 2c89f08; krrood format/check clean; AGENTS.md unchanged.
+- Owner decided: tests build their timelines (departure from "tests read real contests").
 
 ## Next
-- Write the failing tests, then the rules, events and timeline.
+- CI on PR #5, then owner review of the draft; settle the three proposals on #1.
