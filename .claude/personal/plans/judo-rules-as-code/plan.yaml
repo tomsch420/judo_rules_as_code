@@ -40,28 +40,11 @@ tracks:
   name: Ranking and qualification
   wave: tournament
 items:
-- id: ijf-provisions-and-editions
-  title: The IJF rules as an enum in code, with values dated by edition
-  branch: ijf-provisions-and-editions
-  track: rule-sources
-  pull_request_number: 4
-  session: local session ca64e3cb-7afd-48a6-99bb-0350404c243c
-  depends_on: []
-  status: in progress
-  notes: 'The rules themselves live in code: InternationalJudoFederationRule, an enum per
-    rulebook whose members are frozen dataclass instances (rulebook, edition, article, paragraph,
-    title, wording), so code, tests and verbalization reference InternationalJudoFederationRule.X
-    directly, never a PDF page. The PDF URL is only the cited source. RuleEdition per Olympic
-    cycle; DatedParameter (valid_from, value, rule) with value_on(date), ORM-mapped. Start
-    with 2025-2028.
-
-    '
 - id: contest-event-timeline
   title: A contest as a timeline of referee events with derived state
   branch: contest-event-timeline
   track: contest-rules
-  depends_on:
-  - ijf-provisions-and-editions
+  depends_on: []
   status: not started
   notes: 'Events with contest time: hajime, matte, sono-mama, yoshi, osaekomi, toketa, score,
     shido, medical call, soremade. Contest time runs only between hajime and matte. A video-review
@@ -139,8 +122,7 @@ items:
   title: Weight categories, official and random weigh-in
   branch: weight-categories-and-weigh-in
   track: organisation
-  depends_on:
-  - ijf-provisions-and-editions
+  depends_on: []
   status: not started
   notes: 'Categories per age group and sex as dated values; the official weigh-in and the
     random weigh-in with its tolerance; the consequence of failing either. An athlete''s eligibility
@@ -151,8 +133,7 @@ items:
   title: Judogi control as checkable rules
   branch: judogi-control
   track: organisation
-  depends_on:
-  - ijf-provisions-and-editions
+  depends_on: []
   status: not started
   notes: 'Measurements (sleeve length and gap, jacket, belt, back number, IJF label) as typed
     fields with units; each requirement a rule with its article; a control returns every requirement
