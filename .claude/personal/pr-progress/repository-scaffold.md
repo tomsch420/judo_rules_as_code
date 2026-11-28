@@ -1,11 +1,9 @@
 ## Plan
-- Tests first: AGENTS.md matches `krrood agents-md`, CLAUDE.md includes it, the generated ORM interface imports.
-- pyproject, package skeleton, agent_rules.py, AGENTS.md, CLAUDE.md, pre-commit.
-- scripts/generate_orm.py run by tests/conftest.py; interface gitignored.
-- CI: install action from cram2/main, whole suite, generated-files-untracked job.
+- Scaffold: pyproject, agent_rules.py -> AGENTS.md, pre-commit, generate_orm.py via conftest, CI from cram2/main.
 
 ## Done
-- Branch and draft PR #3 opened; item recorded in progress.
+- All of the plan, committed at 58097ff; 4 tests pass locally and in CI (test and generated-files jobs green at 58097ff).
+- PR #3 description records the decisions (standing rules as agent rules, no casadi workaround).
 
 ## Next
-- Local venv with krrood from the local cram2 checkout; write the tests.
+- Owner review of draft PR #3; mark ready and merge when satisfied.
