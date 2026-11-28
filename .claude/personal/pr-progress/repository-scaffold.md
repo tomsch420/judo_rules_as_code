@@ -1,9 +1,10 @@
 ## Plan
-- Scaffold: pyproject, agent_rules.py -> AGENTS.md, pre-commit, generate_orm.py via conftest, CI from cram2/main.
+- Scaffold: pyproject, agent_rules.py -> AGENTS.md, pre-commit, generate_object_relational_mapping.py via conftest, CI from cram2/main.
+- No abbreviations anywhere in the code, IJF included (user's instruction).
 
 ## Done
-- All of the plan, committed at 58097ff; 4 tests pass locally and in CI (test and generated-files jobs green at 58097ff).
-- PR #3 description records the decisions (standing rules as agent rules, no casadi workaround).
+- Scaffold at 58097ff; abbreviations spelled out at e9a0b52 (orm -> object_relational_mapping, IjfRule -> InternationalJudoFederationRule, AbbreviationsRules added).
+- Plan's standing rules and item notes renamed to match, plus an abbreviations standing rule.
 
 ## Next
-- Owner review of draft PR #3; mark ready and merge when satisfied.
+- CI at e9a0b52; owner review of draft PR #3.
