@@ -44,8 +44,10 @@ items:
   title: A contest as a timeline of referee events with derived state
   branch: contest-event-timeline
   track: contest-rules
+  pull_request_number: 5
+  session: local Claude Code session 2bc02dda-b4bc-4027-91d5-edb3e9c1ecca
   depends_on: []
-  status: not started
+  status: in progress
   notes: 'Events with contest time: hajime, matte, sono-mama, yoshi, osaekomi, toketa, score,
     shido, medical call, soremade. Contest time runs only between hajime and matte. A video-review
     correction withdraws or replaces an earlier event and never edits it. State at any moment
