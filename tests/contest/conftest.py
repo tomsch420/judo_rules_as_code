@@ -12,7 +12,7 @@ import pytest
 from judo_rules_as_code.contest.event import (
     Cancellation,
     Hajime,
-    JudogiColour,
+    AthleteColour,
     Mate,
     Osaekomi,
     Score,
@@ -73,7 +73,7 @@ def hold_broken_by_toketa(contest_date: datetime.date) -> ContestTimeline:
             Hajime(announced_at=datetime.timedelta(seconds=0)),
             Osaekomi(
                 announced_at=datetime.timedelta(seconds=40),
-                holding_athlete=JudogiColour.WHITE,
+                holding_athlete=AthleteColour.WHITE,
             ),
             Toketa(announced_at=datetime.timedelta(seconds=52)),
             Mate(announced_at=datetime.timedelta(seconds=60)),
@@ -92,11 +92,11 @@ def hold_ended_by_ippon(contest_date: datetime.date) -> ContestTimeline:
             Hajime(announced_at=datetime.timedelta(seconds=0)),
             Osaekomi(
                 announced_at=datetime.timedelta(seconds=90),
-                holding_athlete=JudogiColour.BLUE,
+                holding_athlete=AthleteColour.BLUE,
             ),
             Score(
                 announced_at=datetime.timedelta(seconds=110),
-                athlete=JudogiColour.BLUE,
+                athlete=AthleteColour.BLUE,
                 technical_score=TechnicalScore.IPPON,
             ),
             SoreMade(announced_at=datetime.timedelta(seconds=111)),
@@ -115,7 +115,7 @@ def hold_across_sono_mama(contest_date: datetime.date) -> ContestTimeline:
             Hajime(announced_at=datetime.timedelta(seconds=0)),
             Osaekomi(
                 announced_at=datetime.timedelta(seconds=40),
-                holding_athlete=JudogiColour.WHITE,
+                holding_athlete=AthleteColour.WHITE,
             ),
             SonoMama(announced_at=datetime.timedelta(seconds=45)),
             Yoshi(announced_at=datetime.timedelta(seconds=60)),
@@ -135,7 +135,7 @@ def waza_ari_replaced_by_yuko(contest_date: datetime.date) -> ContestTimeline:
     """
     waza_ari = Score(
         announced_at=datetime.timedelta(seconds=20),
-        athlete=JudogiColour.WHITE,
+        athlete=AthleteColour.WHITE,
         technical_score=TechnicalScore.WAZA_ARI,
     )
     return ContestTimeline(
@@ -145,14 +145,14 @@ def waza_ari_replaced_by_yuko(contest_date: datetime.date) -> ContestTimeline:
             waza_ari,
             Mate(announced_at=datetime.timedelta(seconds=21)),
             Shido(
-                announced_at=datetime.timedelta(seconds=22), athlete=JudogiColour.BLUE
+                announced_at=datetime.timedelta(seconds=22), athlete=AthleteColour.BLUE
             ),
             Cancellation(
                 announced_at=datetime.timedelta(seconds=50), cancelled=waza_ari
             ),
             Score(
                 announced_at=datetime.timedelta(seconds=51),
-                athlete=JudogiColour.WHITE,
+                athlete=AthleteColour.WHITE,
                 technical_score=TechnicalScore.YUKO,
             ),
             Hajime(announced_at=datetime.timedelta(seconds=60)),

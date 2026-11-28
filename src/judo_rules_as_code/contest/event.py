@@ -20,19 +20,53 @@ from judo_rules_as_code.rulebook.rule import RefereeingRule
 # %% athletes and scores
 
 
-class JudogiColour(StrEnum):
+class AthleteColour(StrEnum):
     """
-    The colour of the judogi that tells the two athletes of a contest apart.
+    The colour, of judogi or of belt, that the referee tells an athlete of a contest
+    apart by.
     """
 
     WHITE = "white"
     """
-    The athlete called first, on the referee's right at the start.
+    The athlete in the white judogi, or with the white belt.
     """
 
     BLUE = "blue"
     """
-    The athlete called second, on the referee's left at the start.
+    The athlete in the blue judogi.
+    """
+
+    RED = "red"
+    """
+    The athlete with the red belt.
+    """
+
+
+@dataclass(frozen=True)
+class Marking:
+    """
+    The two colours the athletes of a contest wear.
+    """
+
+    colours: frozenset[AthleteColour]
+    """
+    The colour of each athlete, one each.
+    """
+
+
+class AthleteMarking(Marking, Enum):
+    """
+    How a tournament tells the two athletes of a contest apart.
+    """
+
+    JUDOGI = (frozenset({AthleteColour.WHITE, AthleteColour.BLUE}),)
+    """
+    A white and a blue judogi, as the refereeing rules prescribe.
+    """
+
+    BELT = (frozenset({AthleteColour.WHITE, AthleteColour.RED}),)
+    """
+    A white and a red belt, worn in tournaments without blue judogi.
     """
 
 
@@ -107,6 +141,13 @@ class RefereeEvent(ABC):
             when it does not end one.
         """
         return None
+
+    def athlete_colours(self) -> frozenset[AthleteColour]:
+        """
+        :return: The colours of the athletes the announcement names, none for an
+            announcement to the contest as a whole.
+        """
+        return frozenset()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -266,10 +307,16 @@ class Osaekomi(RefereeEvent):
     Osaekomi!, which starts the osaekomi time of a hold.
     """
 
-    holding_athlete: JudogiColour
+    holding_athlete: AthleteColour
     """
     The athlete applying the osaekomi-waza.
     """
+
+    def athlete_colours(self) -> frozenset[AthleteColour]:
+        """
+        The colour of :attr:`holding_athlete`, as :meth:`RefereeEvent.athlete_colours` asks.
+        """
+        return frozenset({self.holding_athlete})
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -292,10 +339,16 @@ class MedicalCall(RefereeEvent):
     The referee's call of the doctor to an athlete.
     """
 
-    athlete: JudogiColour
+    athlete: AthleteColour
     """
     The athlete the doctor is called to.
     """
+
+    def athlete_colours(self) -> frozenset[AthleteColour]:
+        """
+        The colour of :attr:`athlete`, as :meth:`RefereeEvent.athlete_colours` asks.
+        """
+        return frozenset({self.athlete})
 
 
 # %% expressed opinions
@@ -307,10 +360,16 @@ class ExpressedOpinion(RefereeEvent):
     A score or penalty the referee gives an athlete, which a cancellation can withdraw.
     """
 
-    athlete: JudogiColour
+    athlete: AthleteColour
     """
     The athlete the opinion is given to.
     """
+
+    def athlete_colours(self) -> frozenset[AthleteColour]:
+        """
+        The colour of :attr:`athlete`, as :meth:`RefereeEvent.athlete_colours` asks.
+        """
+        return frozenset({self.athlete})
 
 
 @dataclass(frozen=True, kw_only=True)

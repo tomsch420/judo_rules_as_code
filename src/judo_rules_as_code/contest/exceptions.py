@@ -13,6 +13,7 @@ from typing_extensions import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from judo_rules_as_code.contest.event import (
+        AthleteMarking,
         Cancellation,
         ClockAnnouncement,
         ContestPhase,
@@ -76,6 +77,36 @@ class EventsOutOfChronologicalOrder(DataclassException):
 
     def suggest_correction(self) -> str:
         return "Give the events in the order of their announcement times."
+
+
+@dataclass(kw_only=True)
+class AthleteColourNotInMarking(DataclassException):
+    """
+    An announcement naming an athlete by a colour neither athlete of the contest wears.
+    """
+
+    event: RefereeEvent
+    """
+    The announcement.
+    """
+
+    marking: AthleteMarking
+    """
+    The marking of the contest.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{type(self.event).__name__} at {self.event.announced_at} names "
+            f"{sorted(self.event.athlete_colours() - self.marking.colours)}, which a "
+            f"contest marked by {self.marking.name.lower()} does not use."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Give the timeline the marking its tournament uses, or name the athlete by "
+            "one of its colours."
+        )
 
 
 @dataclass(kw_only=True)

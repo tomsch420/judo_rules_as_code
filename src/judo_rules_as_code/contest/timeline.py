@@ -18,6 +18,7 @@ from krrood.entity_query_language.factories import (
 )
 
 from judo_rules_as_code.contest.event import (
+    AthleteMarking,
     Cancellation,
     ClockAnnouncement,
     ContestPhase,
@@ -27,6 +28,7 @@ from judo_rules_as_code.contest.event import (
     SonoMama,
 )
 from judo_rules_as_code.contest.exceptions import (
+    AthleteColourNotInMarking,
     EventsOutOfChronologicalOrder,
     OsaekomiAcrossSonoMamaIsUnsettled,
     OsaekomiNotYetAnnounced,
@@ -98,13 +100,24 @@ class ContestTimeline:
     The announcements in the order they were made, corrections included.
     """
 
+    marking: AthleteMarking = AthleteMarking.JUDOGI
+    """
+    How the tournament tells the two athletes apart, which decides the colours the
+    announcements may name them by.
+    """
+
     def __post_init__(self) -> None:
         """
         :raises EventsOutOfChronologicalOrder: When an event precedes one given before
             it.
         :raises AnnouncementOutOfOrder: When an announcement cannot be made in the
             phase the contest is in.
+        :raises AthleteColourNotInMarking: When an announcement names a colour the
+            marking does not use.
         """
+        for event in self.events:
+            if not event.athlete_colours() <= self.marking.colours:
+                raise AthleteColourNotInMarking(event=event, marking=self.marking)
         for earlier, later in zip(self.events, self.events[1:]):
             if later.announced_at < earlier.announced_at:
                 raise EventsOutOfChronologicalOrder(earlier=earlier, later=later)
