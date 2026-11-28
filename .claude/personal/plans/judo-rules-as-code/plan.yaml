@@ -44,8 +44,10 @@ items:
   title: Ippon, waza-ari and osaekomi durations as rules
   branch: scores-and-osaekomi
   track: contest-rules
+  pull_request_number: 6
+  session: local Claude Code session f7ce80dc-3dc5-4c23-acb3-329a4dbf579e
   depends_on: []
-  status: not started
+  status: in progress
   notes: 'Score rules with their articles: what a throw, hold, choke or armlock scores; osaekomi
     times per edition from DatedParameter; waza-ari accumulation as the edition states it.
     Each derived score keeps the provision that awarded it.
