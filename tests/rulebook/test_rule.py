@@ -11,6 +11,7 @@ from judo_rules_as_code.rulebook.edition import (
     RulebookPublication,
 )
 from judo_rules_as_code.rulebook.rule import (
+    ArticleNumber,
     InternationalJudoFederationRule,
     RefereeingRule,
 )
@@ -50,7 +51,16 @@ def test_a_refereeing_rule_cites_its_article_and_paragraph():
     """
     rule = RefereeingRule.OSAEKOMI_TIME_FOR_WAZA_ARI
 
-    assert (rule.article, rule.paragraph) == ("7", "b")
+    assert (rule.article, rule.paragraph) == (ArticleNumber(levels=(7,)), "b")
+
+
+def test_a_sub_article_is_numbered_by_each_level():
+    """
+    Article 18.1 is sub-article 1 of Article 18.
+    """
+    assert RefereeingRule.SHIDO_COUNT_FOR_HANSOKU_MAKE.article == ArticleNumber(
+        levels=(18, 1)
+    )
 
 
 # %% publications

@@ -16,6 +16,22 @@ from judo_rules_as_code.rulebook.edition import (
     RulebookPublication,
 )
 
+# %% article numbers
+
+
+@dataclass(frozen=True, kw_only=True)
+class ArticleNumber:
+    """
+    The number of an article, such as Article 18.1.4, which is sub-article 4 of sub-
+    article 1 of Article 18.
+    """
+
+    levels: tuple[int, ...]
+    """
+    The number at each level, the article's own first.
+    """
+
+
 # %% provisions
 
 
@@ -30,9 +46,9 @@ class Provision:
     The document the wording is quoted from.
     """
 
-    article: str
+    article: ArticleNumber
     """
-    The article's number as the rulebook writes it, such as ``18.1``.
+    The number of the article.
     """
 
     paragraph: str | None
@@ -90,7 +106,7 @@ class RefereeingRule(InternationalJudoFederationRule):
 
     DURATION_OF_THE_CONTEST = (
         RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
-        "6",
+        ArticleNumber(levels=(6,)),
         "1",
         "Duration of the Contest",
         "The duration of the contests and the paperwork shall be determined according "
@@ -106,7 +122,7 @@ class RefereeingRule(InternationalJudoFederationRule):
     """
     OSAEKOMI_TIME_FOR_IPPON = (
         RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
-        "7",
+        ArticleNumber(levels=(7,)),
         "a",
         "Osaekomi Time",
         "Ippon: 20 seconds.",
@@ -116,7 +132,7 @@ class RefereeingRule(InternationalJudoFederationRule):
     """
     OSAEKOMI_TIME_FOR_WAZA_ARI = (
         RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
-        "7",
+        ArticleNumber(levels=(7,)),
         "b",
         "Osaekomi Time",
         "Waza-ari: 10 seconds or more but less than 20 seconds (10-19 seconds).",
@@ -126,7 +142,7 @@ class RefereeingRule(InternationalJudoFederationRule):
     """
     OSAEKOMI_TIME_FOR_YUKO = (
         RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
-        "7",
+        ArticleNumber(levels=(7,)),
         "c",
         "Osaekomi Time",
         "Yuko: 5 seconds or more but less than 10 seconds (5-9 seconds).",
@@ -136,7 +152,7 @@ class RefereeingRule(InternationalJudoFederationRule):
     """
     SHIDO_COUNT_FOR_HANSOKU_MAKE = (
         RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
-        "18.1",
+        ArticleNumber(levels=(18, 1)),
         "2",
         "Shido (Slight Infringements Group)",
         "Two shido will be given as warnings and the third will be hansoku-make, the "
