@@ -1,0 +1,56 @@
+name: Continuous integration
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+# a new push to a pull request cancels the run still going for its previous commit
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out judo_rules_as_code
+        uses: actions/checkout@v4
+        with:
+          path: judo_rules_as_code
+
+      # krrood is developed alongside this package and is not released for its tip, so the
+      # run takes it from cram2/main rather than from a pin that would go stale.
+      - name: Check out krrood from cram2/main
+        uses: actions/checkout@v4
+        with:
+          repository: cram2/cognitive_robot_abstract_machine
+          ref: main
+          path: cognitive_robot_abstract_machine
+          submodules: recursive
+
+      # a local action is read from the workspace, so the path names the checkout
+      - name: Install judo_rules_as_code
+        uses: ./judo_rules_as_code/.github/actions/install-judo-rules-as-code
+
+      - name: Run the tests
+        run: |
+          cd judo_rules_as_code
+          python -m pytest tests
+
+  check_generated_files_are_untracked:
+    # ormatic_interface.py is generated from the dataclasses and never reviewed. Tracking it
+    # makes every branch switch fail while a checkout holds its own copy.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          tracked=$(git ls-files -- '*/ormatic_interface.py')
+          if [ -n "$tracked" ]; then
+            echo "These generated object-relational mapping files must not be tracked:"
+            echo "$tracked"
+            echo "Untrack them with 'git rm --cached', and build them with scripts/generate_object_relational_mapping.py."
+            exit 1
+          fi

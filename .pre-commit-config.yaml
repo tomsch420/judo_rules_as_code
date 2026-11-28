@@ -1,0 +1,24 @@
+# krrood's development tools, run from the development environment, which installs krrood
+# from the cram2 checkout as .github/actions/install-judo-rules-as-code does; then
+# `pre-commit install`.
+repos:
+  - repo: local
+    hooks:
+      - id: krrood-format
+        name: Format Python (ruff, then docformatter where it doesn't conflict with ruff)
+        entry: krrood format
+        language: system
+        types: [python]
+        exclude: (?x)^(.*/ormatic_interface\.py)$
+      - id: krrood-check
+        name: Check the staged code against the rules that have a checker
+        entry: krrood check
+        language: system
+        types: [python]
+        exclude: (?x)^(.*/ormatic_interface\.py)$
+      - id: krrood-agents-md
+        name: Update the rules in AGENTS.md
+        entry: krrood agents-md
+        language: system
+        pass_filenames: false
+        always_run: true
