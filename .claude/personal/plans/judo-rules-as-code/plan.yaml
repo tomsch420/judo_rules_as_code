@@ -1,0 +1,210 @@
+schema_version: 1
+id: judo-rules-as-code
+title: Judo rules as code
+description: 'Model the IJF rulebooks as first-class data on krrood: articles as an enum, values
+  dated by the Olympic-cycle edition that states them, a contest as a timeline of referee events
+  whose scores, penalties and winner are derived, exceptions declared with priority, and the
+  Sport and Organisation Rules and World Ranking List on top. Every derived outcome traces to the
+  articles that decided it. Readings the rulebook leaves open wait for a referee''s confirmation.
+
+  '
+default_repository: tomsch420/judo_rules_as_code
+tracking_issue: 1
+waves:
+- id: foundation
+  name: Rulebooks as data
+  description: The repository, the IJF articles and the dated values of each edition
+- id: contest
+  name: The contest as events
+  description: A contest's timeline, then scores, penalties, time and golden score derived from it
+- id: tournament
+  name: Tournament and ranking
+  description: The Sport and Organisation Rules and the World Ranking List on top of contest outcomes
+tracks:
+- id: rule-sources
+  name: Rule sources
+  wave: foundation
+- id: contest-rules
+  name: Contest rules
+  wave: contest
+- id: explanation
+  name: Explanation and evaluation
+  wave: contest
+- id: organisation
+  name: Sport and organisation
+  wave: tournament
+- id: ranking
+  name: Ranking and qualification
+  wave: tournament
+items:
+- id: repository-scaffold
+  title: Package, krrood agent rules, CI and generated ORM
+  branch: repository-scaffold
+  track: rule-sources
+  depends_on: []
+  status: not started
+  notes: 'pyproject with krrood, probabilistic_model and random_events from the cram2 checkout as
+    business_consulting''s CI installs them; agent_rules.py and the generated AGENTS.md; pre-commit
+    running krrood format and check; a generate_orm script run by conftest; CI on the whole suite.
+
+    '
+- id: ijf-provisions-and-editions
+  title: IjfProvision enum and values dated by rulebook edition
+  branch: ijf-provisions-and-editions
+  track: rule-sources
+  depends_on:
+  - repository-scaffold
+  status: not started
+  notes: 'IjfProvision: frozen dataclass members (rulebook, edition, article, paragraph, URL) for the
+    Refereeing Rules and the Sport and Organisation Rules. RuleEdition per Olympic cycle with its
+    validity; DatedParameter (valid_from, value, provision) with value_on(date), ORM-mapped. Start
+    with the 2025-2028 edition; earlier editions only where a replayed contest needs them.
+
+    '
+- id: contest-event-timeline
+  title: A contest as a timeline of referee events with derived state
+  branch: contest-event-timeline
+  track: contest-rules
+  depends_on:
+  - ijf-provisions-and-editions
+  status: not started
+  notes: 'Events with contest time: hajime, matte, sono-mama, yoshi, osaekomi, toketa, score, shido,
+    medical call, soremade. Contest time runs only between hajime and matte. A video-review correction
+    withdraws or replaces an earlier event and never edits it. State at any moment is derived (event
+    calculus); nothing stores a running score.
+
+    '
+- id: scores-and-osaekomi
+  title: Ippon, waza-ari and osaekomi durations as rules
+  branch: scores-and-osaekomi
+  track: contest-rules
+  depends_on:
+  - contest-event-timeline
+  status: not started
+  notes: 'Score rules with their articles: what a throw, hold, choke or armlock scores; osaekomi
+    times per edition from DatedParameter; waza-ari accumulation as the edition states it. Each derived
+    score keeps the provision that awarded it.
+
+    '
+- id: penalties-and-hansoku-make
+  title: Shido, hansoku-make and their consequences, with declared priority
+  branch: penalties-and-hansoku-make
+  track: contest-rules
+  depends_on:
+  - contest-event-timeline
+  status: not started
+  notes: 'Shido count to hansoku-make per edition; direct hansoku-make as an exception with priority
+    over the count (Catala style), and whether it bars the athlete from the rest of the tournament
+    (spirit of judo) or only the contest. Prohibited acts as an enum, each with its article and penalty.
+
+    '
+- id: contest-time-and-golden-score
+  title: Regular time, golden score and the winner of a contest
+  branch: contest-time-and-golden-score
+  track: contest-rules
+  depends_on:
+  - scores-and-osaekomi
+  - penalties-and-hansoku-make
+  status: not started
+  notes: 'Contest duration per category and edition; end at ippon, hansoku-make or time; golden score
+    and what decides it; withdrawal, injury (kiken-gachi, fusen-gachi). The ContestOutcome names the
+    winner, how they won and every provision that decided it.
+
+    '
+- id: rule-verbalization
+  title: Verbalize each rule from its EQL, exceptions included
+  branch: rule-verbalization
+  track: explanation
+  depends_on:
+  - penalties-and-hansoku-make
+  status: not started
+  notes: 'krrood verbalization renders each rule as "If ..., then ..., unless ...", naming its IJF
+    article, so a referee can check it against the rulebook. Settle in kickoff what goes upstream into
+    krrood (RDR refinements as "unless") and what stays here. Each phrase tested against its rule.
+
+    '
+- id: contest-replay-evaluation
+  title: Replay published contests and compare the derived winner with the official result
+  branch: contest-replay-evaluation
+  track: explanation
+  depends_on:
+  - contest-time-and-golden-score
+  status: blocked
+  notes: 'Read recorded contests (scores, penalties, times) from a published source and replay them
+    through the timeline; report every contest whose derived outcome differs from the official one, and
+    which rule caused it. Keep only data whose terms allow it, with a README naming the source.
+
+    '
+  blockers:
+  - A published source of per-contest events whose terms allow keeping them must be chosen.
+- id: weight-categories-and-weigh-in
+  title: Weight categories, official and random weigh-in
+  branch: weight-categories-and-weigh-in
+  track: organisation
+  depends_on:
+  - ijf-provisions-and-editions
+  status: not started
+  notes: 'Categories per age group and sex as dated values; the official weigh-in and the random
+    weigh-in with its tolerance; the consequence of failing either. An athlete''s eligibility for a
+    category on a date is derived with its provisions.
+
+    '
+- id: judogi-control
+  title: Judogi control as checkable rules
+  branch: judogi-control
+  track: organisation
+  depends_on:
+  - ijf-provisions-and-editions
+  status: not started
+  notes: 'Measurements (sleeve length and gap, jacket, belt, back number, IJF label) as typed fields
+    with units; each requirement a rule with its article; a control returns every requirement a judogi
+    fails, not the first.
+
+    '
+- id: draw-seeding-and-repechage
+  title: Draw, seeding and the elimination system with repechage
+  branch: draw-seeding-and-repechage
+  track: organisation
+  depends_on:
+  - contest-time-and-golden-score
+  status: not started
+  notes: 'Seeds placed by ranking position as the SOR states, taken as input until world-ranking-points
+    lands; the bracket, repechage for losers of the quarter-final winners, two bronze medals; final
+    placings derived from contest outcomes. Team events left for a later item.
+
+    '
+- id: medical-and-coaching-rules
+  title: Medical assistance and coaching rules in the contest timeline
+  branch: medical-and-coaching-rules
+  track: organisation
+  depends_on:
+  - contest-event-timeline
+  status: not started
+  notes: 'Medical calls, bleeding and the doctor''s intervention as timeline events with their
+    consequences; when a coach may coach and the penalty when they may not; the coach''s dress code.
+
+    '
+- id: world-ranking-points
+  title: World Ranking List points by event tier, placing and age
+  branch: world-ranking-points
+  track: ranking
+  depends_on:
+  - draw-seeding-and-repechage
+  status: not started
+  notes: 'Points per event tier and placing as dated values; the share a result keeps as it ages;
+    which results count. The ranking on a date is derived from placings, each entry naming the event
+    and provision behind its points. Feeds the seeding of draw-seeding-and-repechage.
+
+    '
+- id: olympic-qualification
+  title: Olympic qualification from the ranking and the quota rules
+  branch: olympic-qualification
+  track: ranking
+  depends_on:
+  - world-ranking-points
+  status: not started
+  notes: 'The qualification system of the cycle: direct places by ranking, continental quotas, one
+    athlete per nation per category, host and universality places. The qualified list on the cut-off
+    date is derived, each place naming its rule.
+
+    '
