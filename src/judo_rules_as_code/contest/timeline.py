@@ -17,8 +17,8 @@ from krrood.entity_query_language.factories import (
     variable,
 )
 
+from judo_rules_as_code.contest.athlete import Competitor
 from judo_rules_as_code.contest.event import (
-    AthleteMarking,
     Cancellation,
     ClockAnnouncement,
     ContestPhase,
@@ -28,7 +28,8 @@ from judo_rules_as_code.contest.event import (
     SonoMama,
 )
 from judo_rules_as_code.contest.exceptions import (
-    AthleteColourNotInMarking,
+    AthleteNotInContest,
+    CompetitorsLookAlike,
     EventsOutOfChronologicalOrder,
     OsaekomiAcrossSonoMamaIsUnsettled,
     OsaekomiNotYetAnnounced,
@@ -100,10 +101,14 @@ class ContestTimeline:
     The announcements in the order they were made, corrections included.
     """
 
-    marking: AthleteMarking = AthleteMarking.JUDOGI
+    first_called: Competitor
     """
-    How the tournament tells the two athletes apart, which decides the colours the
-    announcements may name them by.
+    The competitor called first onto the contest area.
+    """
+
+    second_called: Competitor
+    """
+    The competitor called second.
     """
 
     def __post_init__(self) -> None:
@@ -112,12 +117,19 @@ class ContestTimeline:
             it.
         :raises AnnouncementOutOfOrder: When an announcement cannot be made in the
             phase the contest is in.
-        :raises AthleteColourNotInMarking: When an announcement names a colour the
-            marking does not use.
+        :raises CompetitorsLookAlike: When the competitors wear the same colours.
+        :raises AthleteNotInContest: When an announcement names an athlete who does
+            not compete in the contest.
         """
+        if self.first_called.looks_like(other=self.second_called):
+            raise CompetitorsLookAlike(
+                first_called=self.first_called, second_called=self.second_called
+            )
+        competing = {self.first_called.athlete, self.second_called.athlete}
         for event in self.events:
-            if not event.athlete_colours() <= self.marking.colours:
-                raise AthleteColourNotInMarking(event=event, marking=self.marking)
+            strangers = event.named_athletes() - competing
+            if strangers:
+                raise AthleteNotInContest(event=event, athlete=next(iter(strangers)))
         for earlier, later in zip(self.events, self.events[1:]):
             if later.announced_at < earlier.announced_at:
                 raise EventsOutOfChronologicalOrder(earlier=earlier, later=later)

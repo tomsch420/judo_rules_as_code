@@ -12,8 +12,8 @@ from krrood.exceptions import DataclassException
 from typing_extensions import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from judo_rules_as_code.contest.athlete import Athlete, Competitor
     from judo_rules_as_code.contest.event import (
-        AthleteMarking,
         Cancellation,
         ClockAnnouncement,
         ContestPhase,
@@ -80,9 +80,9 @@ class EventsOutOfChronologicalOrder(DataclassException):
 
 
 @dataclass(kw_only=True)
-class AthleteColourNotInMarking(DataclassException):
+class AthleteNotInContest(DataclassException):
     """
-    An announcement naming an athlete by a colour neither athlete of the contest wears.
+    An announcement naming an athlete who does not compete in the contest.
     """
 
     event: RefereeEvent
@@ -90,23 +90,46 @@ class AthleteColourNotInMarking(DataclassException):
     The announcement.
     """
 
-    marking: AthleteMarking
+    athlete: Athlete
     """
-    The marking of the contest.
+    The athlete it names.
     """
 
     def error_message(self) -> str:
         return (
             f"{type(self.event).__name__} at {self.event.announced_at} names "
-            f"{sorted(self.event.athlete_colours() - self.marking.colours)}, which a "
-            f"contest marked by {self.marking.name.lower()} does not use."
+            f"{self.athlete.given_name} {self.athlete.family_name}, who does not "
+            f"compete in the contest."
         )
 
     def suggest_correction(self) -> str:
+        return "Name one of the contest's two competitors' athletes."
+
+
+@dataclass(kw_only=True)
+class CompetitorsLookAlike(DataclassException):
+    """
+    Two competitors of a contest in the same judogi and belt colour.
+    """
+
+    first_called: Competitor
+    """
+    The competitor called first.
+    """
+
+    second_called: Competitor
+    """
+    The competitor called second.
+    """
+
+    def error_message(self) -> str:
         return (
-            "Give the timeline the marking its tournament uses, or name the athlete by "
-            "one of its colours."
+            f"Both competitors wear a {self.first_called.judogi_colour} judogi and "
+            f"the belt {self.first_called.belt_colour}, so they cannot be told apart."
         )
+
+    def suggest_correction(self) -> str:
+        return "Give them judogi or belts of different colours."
 
 
 @dataclass(kw_only=True)

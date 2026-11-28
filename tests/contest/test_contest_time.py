@@ -8,6 +8,7 @@ import datetime
 
 import pytest
 
+from judo_rules_as_code.contest.athlete import Competitor
 from judo_rules_as_code.contest.event import (
     ContestPhase,
     Hajime,
@@ -143,13 +144,19 @@ def test_the_contest_waits_before_the_first_hajime(
 # %% announcements out of order
 
 
-def test_yoshi_after_mate_is_out_of_order(contest_date: datetime.date):
+def test_yoshi_after_mate_is_out_of_order(
+    contest_date: datetime.date,
+    white_competitor: Competitor,
+    blue_competitor: Competitor,
+):
     """
     Only Hajime recommences a contest stopped by Mate.
     """
     with pytest.raises(AnnouncementOutOfOrder):
         ContestTimeline(
             contest_date=contest_date,
+            first_called=white_competitor,
+            second_called=blue_competitor,
             events=[
                 Hajime(announced_at=datetime.timedelta(seconds=0)),
                 Mate(announced_at=datetime.timedelta(seconds=10)),
@@ -158,13 +165,19 @@ def test_yoshi_after_mate_is_out_of_order(contest_date: datetime.date):
         )
 
 
-def test_sono_mama_while_waiting_is_out_of_order(contest_date: datetime.date):
+def test_sono_mama_while_waiting_is_out_of_order(
+    contest_date: datetime.date,
+    white_competitor: Competitor,
+    blue_competitor: Competitor,
+):
     """
     Sono-mama stops a running contest only.
     """
     with pytest.raises(AnnouncementOutOfOrder):
         ContestTimeline(
             contest_date=contest_date,
+            first_called=white_competitor,
+            second_called=blue_competitor,
             events=[
                 Hajime(announced_at=datetime.timedelta(seconds=0)),
                 Mate(announced_at=datetime.timedelta(seconds=10)),
@@ -173,13 +186,19 @@ def test_sono_mama_while_waiting_is_out_of_order(contest_date: datetime.date):
         )
 
 
-def test_mate_after_sono_mama_waits_for_hajime(contest_date: datetime.date):
+def test_mate_after_sono_mama_waits_for_hajime(
+    contest_date: datetime.date,
+    white_competitor: Competitor,
+    blue_competitor: Competitor,
+):
     """
     Mate during Sono-mama returns the athletes to their positions, and Hajime, not
     Yoshi, recommences the contest.
     """
     timeline = ContestTimeline(
         contest_date=contest_date,
+        first_called=white_competitor,
+        second_called=blue_competitor,
         events=[
             Hajime(announced_at=datetime.timedelta(seconds=0)),
             SonoMama(announced_at=datetime.timedelta(seconds=10)),

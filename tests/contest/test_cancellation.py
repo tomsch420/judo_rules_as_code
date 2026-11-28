@@ -9,9 +9,9 @@ import datetime
 
 import pytest
 
+from judo_rules_as_code.contest.athlete import Competitor
 from judo_rules_as_code.contest.event import (
     Cancellation,
-    AthleteColour,
     Shido,
 )
 from judo_rules_as_code.contest.exceptions import CancellationBeforeOpinion
@@ -53,12 +53,12 @@ def test_a_replacement_stands_in_place_of_the_cancelled_opinion(
 # %% cancellations out of order
 
 
-def test_a_cancellation_cannot_precede_its_opinion():
+def test_a_cancellation_cannot_precede_its_opinion(blue_competitor: Competitor):
     """
     An opinion cannot be withdrawn before the referee expressed it.
     """
     shido = Shido(
-        announced_at=datetime.timedelta(seconds=30), athlete=AthleteColour.BLUE
+        announced_at=datetime.timedelta(seconds=30), athlete=blue_competitor.athlete
     )
 
     with pytest.raises(CancellationBeforeOpinion):
