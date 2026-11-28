@@ -150,6 +150,99 @@ class RefereeingRule(InternationalJudoFederationRule):
     """
     A hold scores yuko from five seconds on.
     """
+    APPLICATION_OF_MATE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(11,)),
+        "1",
+        "Application of Mate",
+        "The referee shall announce “Mate!” (Wait!) to stop the contest temporarily in "
+        "the situations covered by this article. To recommence the contest, the "
+        "referee shall announce “Hajime!” (Begin!). The athletes must quickly return "
+        "after mate to their starting positions in the following cases: • The referee "
+        "will give shido for stepping outside. • The referee will give a third (3rd) "
+        "shido - hansoku-make. • The referee will ask the athletes to adjust their "
+        "judogi. • The referee will ask the athletes to adjust their hair. • The "
+        "referee is of the opinion that an athlete(s) requires medical attention. • "
+        "The referee is of the opinion that there is a risk of danger to the athletes. "
+        "The referee having announced “Mate!”, must take care to maintain the athletes "
+        "within his view in case they did not hear the announcement and continue "
+        "fighting or if any other incident arises.",
+    )
+    """
+    Mate stops the contest until Hajime recommences it.
+    """
+    SONO_MAMA_STOPS_THE_CONTEST = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(12,)),
+        "2",
+        "Sono-mama",
+        "In any case where the referee wishes to temporarily stop the contest without "
+        "causing a change in their positions, he shall announce “Sono-mama!”, making "
+        "the gesture under Article 4.7 while he must ensure that there is no change in "
+        "the position or grip of either athlete.",
+    )
+    """
+    Sono-mama stops the contest with the athletes held in their positions.
+    """
+    YOSHI_RECOMMENCES_THE_CONTEST = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(12,)),
+        "3",
+        "Sono-mama",
+        "To recommence the contest, the referee shall announce “Yoshi!” (Continue!) "
+        "making the gesture under Article 4.",
+    )
+    """
+    Yoshi recommences a contest stopped by Sono-mama.
+    """
+    END_OF_THE_CONTEST = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(13,)),
+        "1",
+        "End of the Contest",
+        "In regular time (4 minutes), a contest can be won by: • A technical score or "
+        "scores (yuko, waza-ari or ippon) • Direct hansoku-make • Indirect "
+        "hansoku-make • Fusen-gachi • Kiken-gachi A penalty never corresponds to a "
+        "score. The referee shall announce “Sore-made!” (Finished!) to indicate the "
+        "end of contest in the cases covered in this article. After this announcement "
+        "the referee shall always keep the athletes within his view in case, they do "
+        "not hear his announcement and continue fighting. The referee shall direct the "
+        "athletes to adjust their judogi, if necessary, prior to indicating the "
+        "result. After the referee has indicated the result of the contest making the "
+        "gesture under Article 4, the athletes shall take one step backwards, make the "
+        "bow and leave the contest area by the sides of the mat, particularly around "
+        "the safety area. When the athletes are leaving the mat, they must be wearing "
+        "their judogi in the proper way and must not remove any part of the judogi or "
+        "the belt before leaving the field of play. Should the referee award the "
+        "victory to the wrong athlete in error, the IJF Head Referee Director(s) "
+        "and/or IJF Referee Supervisor(s) must ensure that he changes this erroneous "
+        "decision before the referee leaves the competition area. All actions and "
+        "decisions taken by the referee and agreed by the IJF Head Referee "
+        "Director(s) and/or IJF Referee Supervisor(s) shall be final and without "
+        "appeal. The IJF Head Referee Director(s) and/or IJF Referee Supervisor(s) are "
+        "responsible for all rules and decisions during the contest. In exceptional "
+        "circumstances the decision will be made by the IJF Head Referee Director(s) "
+        "and the IJF Ad Hoc Commission. The IJF Ad Hoc should be composed of one (1) "
+        "representative from Refereeing, one (1) from Sport and one (1) from Education "
+        "and Coaching. If possible, composition of the Ad Hoc Commission should "
+        "include one (1) IJF elected official.",
+    )
+    """
+    Sore-made ends the contest.
+    """
+    OSAEKOMI_TIME_CONTINUES = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(17,)),
+        "6",
+        "Osaekomi-waza",
+        "Should an athlete who is controlling his opponent with an osaekomi-waza, "
+        "change without losing control, into another osaekomi-waza, the “Osaekomi!” "
+        "time will continue until the announcement of ippon (or equivalence), "
+        "“Toketa!” or “Mate!”.",
+    )
+    """
+    The osaekomi time runs until ippon, Toketa or Mate is announced.
+    """
     SHIDO_COUNT_FOR_HANSOKU_MAKE = (
         RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
         ArticleNumber(levels=(18, 1)),
