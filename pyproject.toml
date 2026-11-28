@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "judo_rules_as_code"
+version = "0.1.0"
+description = "The IJF judo rules as code: refereeing, sport and organisation, and ranking rules on krrood"
+requires-python = ">=3.12"
+# krrood, probabilistic_model and random_events are versioned together and not released for
+# the tip krrood is developed at, so CI installs all three from cram2/main first
+dependencies = [
+    "krrood",
+    "probabilistic_model",
+    "random_events",
+    "sqlalchemy",
+    "typing_extensions",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pre-commit"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,63 @@
+name: Install judo_rules_as_code
+description: >-
+  Installs judo_rules_as_code with krrood, probabilistic_model and random_events from the
+  cram2/main checkout. Expects judo_rules_as_code checked out at judo_rules_as_code and
+  cram2/cognitive_robot_abstract_machine at cognitive_robot_abstract_machine.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Install uv
+      shell: bash
+      run: pip install uv
+
+    # krrood imports pygraphviz, which builds against graphviz's headers
+    - name: Install system dependencies
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y graphviz libgraphviz-dev build-essential
+
+    # On PyPI torch resolves to its CUDA build, which brings gigabytes of nvidia wheels onto
+    # a runner that has no GPU. Taking the best match across PyPI and PyTorch's CPU index
+    # gives its CPU build instead.
+    - name: Take torch's CPU build
+      shell: bash
+      run: |
+        echo "UV_EXTRA_INDEX_URL=https://download.pytorch.org/whl/cpu" >> "$GITHUB_ENV"
+        echo "UV_INDEX_STRATEGY=unsafe-best-match" >> "$GITHUB_ENV"
+
+    # krrood, probabilistic_model and random_events are developed together in that
+    # repository and versioned as one, so all three come from the checkout. krrood is split
+    # into krrood-* distributions PyPI does not hold, so they are installed in one call,
+    # which resolves each from the checkout.
+    - name: Install krrood and the probabilistic stack from the checkout
+      shell: bash
+      run: |
+        cd cognitive_robot_abstract_machine
+        uv pip install --system $(printf -- '-e %s ' krrood/krrood-*/ random_events probabilistic_model krrood)
+
+    - name: Install judo_rules_as_code
+      shell: bash
+      run: uv pip install --system -e "judo_rules_as_code[dev]"
+
+    # Refuse to run against anything but the checkout, which is the whole point of building
+    # against the tip of cram2/main. krrood is a namespace package, so every directory it is
+    # imported from is checked.
+    - name: Check krrood, probabilistic_model and random_events come from the checkout
+      shell: bash
+      run: |
+        python - <<'CHECK'
+        import importlib, pathlib, sys
+        expected = pathlib.Path("cognitive_robot_abstract_machine").resolve()
+        for name in ("krrood", "probabilistic_model", "random_events"):
+            for directory in importlib.import_module(name).__path__:
+                actual = pathlib.Path(directory).resolve()
+                print(name, "from", actual)
+                if expected not in actual.parents:
+                    sys.exit(f"{name} resolves to {actual}, not to the cram2/main checkout at {expected}")
+        CHECK
