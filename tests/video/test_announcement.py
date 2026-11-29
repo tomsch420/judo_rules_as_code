@@ -18,6 +18,7 @@ from judo_rules_as_code.video.detection import (
     DetectedPerson,
     PersonRole,
 )
+from judo_rules_as_code.video.hand import HandPose, HandShape
 from judo_rules_as_code.video.pose import BodyKeypoint, BodyPose, Keypoint
 from judo_rules_as_code.video.referee_signal import (
     ArmPosture,
@@ -25,6 +26,7 @@ from judo_rules_as_code.video.referee_signal import (
     RefereeSignalDetector,
 )
 
+from .hand_poses import fingers_up, flat, pointing_forefinger
 from .referee_poses import referee_pose
 
 # %% frames
@@ -56,6 +58,7 @@ def observations(
     crossed_frames: set[int] = frozenset(),
     signal_frames: range = range(30, 40),
     blue_left: float = 300,
+    left_hand: HandPose | None = None,
 ) -> list[ContestObservation]:
     """
     :param signal_posture: The left arm's posture in the signal's frames.
@@ -64,6 +67,7 @@ def observations(
         chest.
     :param signal_frames: The frames the left arm is held in the signal's posture.
     :param blue_left: The left edge of the box of the athlete in blue.
+    :param left_hand: The referee's left hand during the signal.
     :return: One observation per entry of ``white_lying``; the athlete in blue stands
         throughout.
     """
@@ -88,6 +92,7 @@ def observations(
                 ),
                 left_wrist=(105, 130) if frame in crossed_frames else None,
             ),
+            left_hand=left_hand if frame in signal_frames else None,
         )
         for frame, lying in enumerate(white_lying)
     ]
@@ -274,4 +279,85 @@ def test_a_long_arm_at_shoulder_height_while_the_athletes_stand_apart_is_a_penal
     assert (announcement.gesture, announcement.athletes_stood_apart) == (
         RefereeingRule.PENALTY_GESTURE,
         True,
+    )
+
+
+# %% hand shapes
+
+
+def test_a_pointing_forefinger_at_shoulder_height_is_a_penalty_however_brief():
+    """
+    An arm at shoulder height with the forefinger pointing shows a penalty, as Article 4
+    words the gesture of shido or hansoku-make, even when held briefly.
+    """
+    (announcement,) = estimator().estimate_announcements(
+        observations=observations(
+            signal_posture=ArmPosture.RAISED_TO_SHOULDER_HEIGHT,
+            white_lying=[False] * 50,
+            left_hand=pointing_forefinger(),
+        )
+    )
+    assert (announcement.gesture, announcement.hand_shape) == (
+        RefereeingRule.PENALTY_GESTURE,
+        HandShape.POINTING_FOREFINGER,
+    )
+
+
+def test_fingers_up_at_shoulder_height_are_mate_even_after_a_fall():
+    """
+    An arm at shoulder height with the fingers up shows mate, as Article 4 words its
+    flattened palm, even held long after a fall.
+    """
+    (announcement,) = estimator().estimate_announcements(
+        observations=observations(
+            signal_posture=ArmPosture.RAISED_TO_SHOULDER_HEIGHT,
+            white_lying=[False] * 15 + [True] * 55,
+            signal_frames=range(30, 60),
+            left_hand=fingers_up(),
+        )
+    )
+    assert announcement.gesture == RefereeingRule.MATE_GESTURE
+
+
+def test_a_flat_hand_at_shoulder_height_is_waza_ari():
+    """
+    An arm at shoulder height with the hand flat shows waza-ari, as Article 4 words its
+    palm facing downwards.
+    """
+    (announcement,) = estimator().estimate_announcements(
+        observations=observations(
+            signal_posture=ArmPosture.RAISED_TO_SHOULDER_HEIGHT,
+            white_lying=[False] * 50,
+            left_hand=flat(),
+        )
+    )
+    assert announcement.gesture == RefereeingRule.WAZA_ARI_GESTURE
+
+
+def test_a_forefinger_pointing_in_a_quarter_of_the_frames_is_a_penalty():
+    """
+    A forefinger read pointing in at least the least pointing share of the frames shows
+    a penalty, though the hand reads flat more often.
+    """
+    flat_signal = observations(
+        signal_posture=ArmPosture.RAISED_TO_SHOULDER_HEIGHT,
+        white_lying=[False] * 50,
+        left_hand=flat(),
+    )
+    pointing_in_three_of_ten = [
+        ContestObservation(
+            people=observation.people,
+            referee_pose=observation.referee_pose,
+            left_hand=pointing_forefinger()
+            if 30 <= frame < 33
+            else observation.left_hand,
+        )
+        for frame, observation in enumerate(flat_signal)
+    ]
+    (announcement,) = estimator().estimate_announcements(
+        observations=pointing_in_three_of_ten
+    )
+    assert (announcement.gesture, announcement.hand_shape) == (
+        RefereeingRule.PENALTY_GESTURE,
+        HandShape.POINTING_FOREFINGER,
     )

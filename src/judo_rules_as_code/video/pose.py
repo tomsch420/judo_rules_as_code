@@ -111,14 +111,9 @@ class BodyKeypoint(IntEnum):
 
 
 @dataclass(frozen=True, kw_only=True)
-class Keypoint:
+class LocatedPoint:
     """
-    Where a pose model locates one point of the body in a frame.
-    """
-
-    body_keypoint: BodyKeypoint
-    """
-    The point of the body.
+    Where a pose model locates one of its keypoints in a frame.
     """
 
     x: float
@@ -134,6 +129,18 @@ class Keypoint:
     confidence: float
     """
     The model's score for the location, between 0 and 1.
+    """
+
+
+@dataclass(frozen=True, kw_only=True)
+class Keypoint(LocatedPoint):
+    """
+    Where a pose model locates one point of the body in a frame.
+    """
+
+    body_keypoint: BodyKeypoint
+    """
+    The point of the body.
     """
 
 
@@ -354,6 +361,30 @@ class PoseEstimator:
         :param bounding_box: The box the person was detected in.
         :return: The person's keypoints in the pixels of the frame.
         """
+        return BodyPose(
+            keypoints=[
+                Keypoint(
+                    body_keypoint=body_keypoint,
+                    x=point.x,
+                    y=point.y,
+                    confidence=point.confidence,
+                )
+                for body_keypoint, point in zip(
+                    BodyKeypoint,
+                    self.locate_points(frame=frame, bounding_box=bounding_box),
+                )
+            ]
+        )
+
+    def locate_points(
+        self, *, frame: VideoFrame, bounding_box: BoundingBox
+    ) -> list[LocatedPoint]:
+        """
+        :param frame: The frame the person or the body part is in.
+        :param bounding_box: The box around it.
+        :return: Each of the model's keypoints in the pixels of the frame, in the
+            model's order.
+        """
         crop = PersonCrop.from_bounding_box(
             frame=frame,
             bounding_box=bounding_box,
@@ -371,14 +402,7 @@ class PoseEstimator:
             crop_rows=vertical.argmax(axis=1) / self.bins_per_pixel
         )
         confidences = numpy.minimum(horizontal.max(axis=1), vertical.max(axis=1))
-        return BodyPose(
-            keypoints=[
-                Keypoint(
-                    body_keypoint=body_keypoint,
-                    x=float(frame_x[body_keypoint]),
-                    y=float(frame_y[body_keypoint]),
-                    confidence=float(confidences[body_keypoint]),
-                )
-                for body_keypoint in BodyKeypoint
-            ]
-        )
+        return [
+            LocatedPoint(x=float(column), y=float(row), confidence=float(confidence))
+            for column, row, confidence in zip(frame_x, frame_y, confidences)
+        ]

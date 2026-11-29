@@ -55,6 +55,11 @@ class FixedPeakPoseModel(PoseModel):
     The number of row bins, twice the crop's height of 256.
     """
 
+    keypoint_count: int = len(BodyKeypoint)
+    """
+    The number of keypoints, the body model's 17 unless given.
+    """
+
     inputs: list[numpy.ndarray] = field(default_factory=list)
     """
     The model inputs received, in order.
@@ -62,7 +67,7 @@ class FixedPeakPoseModel(PoseModel):
 
     def infer(self, *, model_input: numpy.ndarray) -> CoordinateDistributions:
         self.inputs.append(model_input)
-        keypoint_count = len(BodyKeypoint)
+        keypoint_count = self.keypoint_count
         horizontal = numpy.zeros(
             (1, keypoint_count, self.column_bin_count), dtype=numpy.float32
         )
