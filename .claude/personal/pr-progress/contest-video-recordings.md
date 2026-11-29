@@ -1,10 +1,10 @@
 ## Plan
-- Pick the contest's own referee and two athletes out of everyone the detector finds
-- Decide whether the object-relational mapping should map the video classes
+- Add Article 4's gestures to the rulebook enum, verbatim, then map arm signals to announcements
+- Check the Commons contest's signals against a timeline a person writes down
 
 ## Done
-- `video` subpackage: recording and frames, person detector, ONNX model; tests (9 pass on neem-4 with the real nano and small exports, real-model tests skipped in CI)
-- YOLO11 weights of Santos et al. converted to ONNX on neem-4; detector run over the Commons contest: one of each role in 217 of 402 frames
+- Detection, ONNX on the graphics card, contest-people tracker with a half-second wait, RTMPose keypoints, arm postures and held signals; 27 tests pass on neem-4 with the real models
+- Pipeline over the Commons contest: 17 shoulder-height signals, the deciding call among them
 
 ## Next
-- The user's review of PR #9; the selection of the contest's own people
+- The user's review of PR #9 and the Article 4 wording
