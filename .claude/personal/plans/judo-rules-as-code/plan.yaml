@@ -47,8 +47,10 @@ items:
   title: Regular time, golden score and the winner of a contest
   branch: contest-time-and-golden-score
   track: contest-rules
+  pull_request_number: 8
+  session: https://claude.ai/code/session_01LzY41MVVxc5qKxniXFwn25
   depends_on: []
-  status: not started
+  status: in progress
   notes: 'Contest duration per category and edition; end at ippon, hansoku-make or time; golden
     score and what decides it; withdrawal, injury (kiken-gachi, fusen-gachi). The ContestOutcome
     names the winner, how they won and every provision that decided it.
