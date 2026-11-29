@@ -18,51 +18,7 @@ from judo_rules_as_code.video.referee_signal import (
     RefereeSignalDetector,
 )
 
-# %% poses
-
-# The referee stands with the shoulders at row 100 and the hips at row 200, a torso
-# length of 100 pixels; the right arm hangs down.
-
-
-def referee_pose(
-    *, left_arm: ArmPosture, left_wrist_confidence: float = 0.9
-) -> BodyPose:
-    """
-    :param left_arm: How the left arm is held.
-    :param left_wrist_confidence: The confidence of the left wrist.
-    :return: The pose of a standing referee holding the left arm so.
-    """
-    left_elbow, left_wrist = {
-        ArmPosture.RAISED_ABOVE_HEAD: ((85, 40), (85, 10)),
-        ArmPosture.RAISED_TO_SHOULDER_HEIGHT: ((60, 105), (30, 95)),
-        ArmPosture.LOWERED: ((88, 150), (88, 190)),
-    }[left_arm]
-    positions = {
-        BodyKeypoint.LEFT_SHOULDER: (90, 100),
-        BodyKeypoint.RIGHT_SHOULDER: (110, 100),
-        BodyKeypoint.LEFT_ELBOW: left_elbow,
-        BodyKeypoint.LEFT_WRIST: left_wrist,
-        BodyKeypoint.RIGHT_ELBOW: (112, 150),
-        BodyKeypoint.RIGHT_WRIST: (112, 190),
-        BodyKeypoint.LEFT_HIP: (92, 200),
-        BodyKeypoint.RIGHT_HIP: (108, 200),
-    }
-    return BodyPose(
-        keypoints=[
-            Keypoint(
-                body_keypoint=body_keypoint,
-                x=positions.get(body_keypoint, (100, 50))[0],
-                y=positions.get(body_keypoint, (100, 50))[1],
-                confidence=(
-                    left_wrist_confidence
-                    if body_keypoint == BodyKeypoint.LEFT_WRIST
-                    else 0.9
-                ),
-            )
-            for body_keypoint in BodyKeypoint
-        ]
-    )
-
+from .referee_poses import referee_pose
 
 # %% posture
 
@@ -193,4 +149,48 @@ def test_a_signal_continues_across_a_frame_without_the_referee():
     assert (signal.start, signal.end) == (
         datetime.timedelta(),
         datetime.timedelta(milliseconds=900),
+    )
+
+
+def test_a_signal_continues_across_half_a_second_of_uncertain_frames():
+    """
+    Uncertain frames of up to the greatest gap, half a second, do not split a signal.
+    """
+    detector = RefereeSignalDetector(classifier=ArmPostureClassifier())
+    poses = poses_holding(
+        posture=ArmPosture.RAISED_ABOVE_HEAD,
+        start_frame=0,
+        frame_count=20,
+        total_frames=20,
+    )
+    for frame in range(8, 12):
+        poses[frame] = RefereePose(video_time=poses[frame].video_time, pose=None)
+    (signal,) = detector.detect_signals(poses=poses)
+    assert (signal.start, signal.end) == (
+        datetime.timedelta(),
+        datetime.timedelta(milliseconds=1900),
+    )
+
+
+def test_a_few_frames_read_otherwise_do_not_split_a_signal():
+    """
+    Frames read in another posture, for less than the greatest gap, do not split a
+    signal.
+    """
+    detector = RefereeSignalDetector(classifier=ArmPostureClassifier())
+    poses = poses_holding(
+        posture=ArmPosture.RAISED_TO_SHOULDER_HEIGHT,
+        start_frame=0,
+        frame_count=20,
+        total_frames=20,
+    )
+    for frame in (9, 10):
+        poses[frame] = RefereePose(
+            video_time=poses[frame].video_time,
+            pose=referee_pose(left_arm=ArmPosture.LOWERED),
+        )
+    (signal,) = detector.detect_signals(poses=poses)
+    assert (signal.start, signal.end) == (
+        datetime.timedelta(),
+        datetime.timedelta(milliseconds=1900),
     )

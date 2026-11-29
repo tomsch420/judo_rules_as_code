@@ -225,6 +225,7 @@
 - A rule of the International Judo Federation lives in code as a member of the `InternationalJudoFederationRule` enum (rulebook, edition, article, paragraph, title, wording); everything references the member, never a rulebook document or a link in a docstring
 - Every derived outcome (score, penalty, winner, placing, ranking points, qualification) names the `InternationalJudoFederationRule` members that decided it
 - Where the rulebook is ambiguous or silent, the reading stays a blocked plan item until a referee or the International Judo Federation's text settles it; the code never guesses
+- What a video shows may be estimated, unlike a reading of the rulebook: an announcement detected from the referee names the Article 4 gesture member it matched and a confidence, and stays apart from the announcements a timeline is given
 
 # Tests
 <!-- from TestsRules in agent_rules.py -->

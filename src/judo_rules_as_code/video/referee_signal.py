@@ -137,7 +137,7 @@ class ArmPostureClassifier:
         ):
             return None
         shoulder, elbow, wrist = needed[:3]
-        torso_length = self._torso_length(pose=pose)
+        torso_length = self.torso_length(pose=pose)
         if torso_length == 0:
             return None
         wrist_height = (shoulder.y - wrist.y) / torso_length
@@ -152,7 +152,7 @@ class ArmPostureClassifier:
         return ArmPosture.LOWERED
 
     @staticmethod
-    def _torso_length(*, pose: BodyPose) -> float:
+    def torso_length(*, pose: BodyPose) -> float:
         """
         :param pose: A pose.
         :return: The distance in pixels from the middle of the shoulders to the middle
@@ -240,7 +240,7 @@ class RefereeSignalDetector:
     signal.
     """
 
-    greatest_gap: datetime.timedelta = datetime.timedelta(milliseconds=250)
+    greatest_gap: datetime.timedelta = datetime.timedelta(milliseconds=500)
     """
     The longest time between two frames showing a posture for them to be one signal.
     """
@@ -263,41 +263,34 @@ class RefereeSignalDetector:
         """
         :param poses: The referee's poses, in the order of their video times.
         :param arm: The arm to follow.
-        :return: The signals of that arm, in the order they start.
+        :return: The signals of that arm, each the frames showing one raised posture
+            no more than :attr:`greatest_gap` apart, in the order they start.
         """
-        signals = []
-        current: RefereeSignal | None = None
-        for referee_pose in poses:
-            if referee_pose.pose is None:
-                continue
-            posture = self.classifier.classify(pose=referee_pose.pose, arm=arm)
-            if posture is None:
-                continue
-            continues = (
-                current is not None
-                and posture == current.posture
-                and referee_pose.video_time - current.end <= self.greatest_gap
+        postures = [
+            (
+                referee_pose.video_time,
+                self.classifier.classify(pose=referee_pose.pose, arm=arm),
             )
-            if continues:
-                current = RefereeSignal(
-                    arm=arm,
-                    posture=posture,
-                    start=current.start,
-                    end=referee_pose.video_time,
-                )
-                continue
-            signals.append(current)
-            current = RefereeSignal(
-                arm=arm,
-                posture=posture,
-                start=referee_pose.video_time,
-                end=referee_pose.video_time,
-            )
-        signals.append(current)
-        return [
-            signal
-            for signal in signals
-            if signal is not None
-            and signal.posture != ArmPosture.LOWERED
-            and signal.end - signal.start >= self.least_duration
+            for referee_pose in poses
+            if referee_pose.pose is not None
         ]
+        signals = []
+        for raised in (
+            ArmPosture.RAISED_ABOVE_HEAD,
+            ArmPosture.RAISED_TO_SHOULDER_HEIGHT,
+        ):
+            times = [
+                video_time for video_time, posture in postures if posture == raised
+            ]
+            runs: list[list[datetime.timedelta]] = []
+            for video_time in times:
+                if runs and video_time - runs[-1][-1] <= self.greatest_gap:
+                    runs[-1].append(video_time)
+                    continue
+                runs.append([video_time])
+            signals.extend(
+                RefereeSignal(arm=arm, posture=raised, start=run[0], end=run[-1])
+                for run in runs
+                if run[-1] - run[0] >= self.least_duration
+            )
+        return sorted(signals, key=lambda signal: signal.start)
