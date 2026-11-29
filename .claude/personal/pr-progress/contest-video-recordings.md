@@ -1,11 +1,10 @@
 ## Plan
-- Hand keypoints (whole-body pose model) to tell mate, waza-ari and shido apart by the hand, as Article 4 words them
-- Osaekomi, toketa and yuko estimates; a timeline a person checked for precision and recall
+- A checked list of the Commons contest's announcements from the owner; a second contest to measure precision and recall on
+- Yuko (arm 45 degrees down), osaekomi and toketa estimates
 
 ## Done
-- Detection, tracking with a half-second wait, RTMPose keypoints, arm signals grouped per posture
-- Article 4 quoted (19 members); announcement estimator without a scoreboard; new rule allowing estimates from video (3f0b6b0)
-- Commons contest: the one waza-ari found; three long mates in groundwork taken for waza-ari; the two shido missed
+- Detection, tracking, body and hand keypoints, arm signals, Article 4 quoted, announcement estimator without a scoreboard (4aee717)
+- Commons contest: mates and the shido to CE right; the shido to SP and a flat hand at 3:46 taken for waza-ari; the deciding yuko missed
 
 ## Next
-- The user's choice on the whole-body pose model
+- The owner's list of what the referee did in the Commons contest
