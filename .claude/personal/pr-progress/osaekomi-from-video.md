@@ -1,11 +1,10 @@
 ## Plan
-- Quote Article 17's hold conditions as RefereeingRule members
-- Move the score a hold's time earns onto TechnicalScore, shared with HoldScore
-- Both athletes' body keypoints in each observation; a hold detector reading Article 17's conditions; detected holds with their earned score
-- Run on the Commons contest on neem-4 and compare with the human referee
+- Decide with the owner how to get holds labelled: the human referee's osaekomi calls on many contests, under the research exception
+- A classifier of the athlete pair as a whole, replacing the per-keypoint conditions where they fail
 
 ## Done
-- Branch stacked on #9, draft PR #10, item recorded in progress
+- Article 17 quoted; TechnicalScore.earned_by_osaekomi_time shared; hold classifier and detector with tests (d725d64)
+- Commons quarter-final: no false hold; Pokal montage: 0 of at least 5 visible holds found
 
 ## Next
-- Article 17 members, test first
+- The owner's decision on the data for holds
