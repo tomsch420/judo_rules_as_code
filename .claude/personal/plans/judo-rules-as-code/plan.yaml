@@ -199,9 +199,11 @@ items:
   title: Announce osaekomi and toketa from the athletes' poses
   branch: osaekomi-from-video
   track: refereeing-from-video
+  pull_request_number: 10
+  session: https://claude.ai/code/session_01LzY41MVVxc5qKxniXFwn25
   depends_on:
   - contest-video-recordings
-  status: not started
+  status: in progress
   notes: 'The system referees holds itself: from both athletes'' body keypoints, Osaekomi when
     one lies on the back held from above, Toketa when the hold breaks, as Article 17 words
     it; the rule engine scores the hold by its time. Calls are compared with the human referee
