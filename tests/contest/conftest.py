@@ -21,6 +21,7 @@ from judo_rules_as_code.contest.event import (
     Cancellation,
     GivingUpScore,
     Hajime,
+    HansokuMake,
     HoldScore,
     Mate,
     Osaekomi,
@@ -33,6 +34,7 @@ from judo_rules_as_code.contest.event import (
     Yoshi,
 )
 from judo_rules_as_code.contest.timeline import ContestTimeline
+from judo_rules_as_code.rulebook.prohibited_act import ProhibitedAct
 
 # %% contest date
 
@@ -390,5 +392,158 @@ def choke_given_up(
                 athlete=white_competitor.athlete,
             ),
             SoreMade(announced_at=datetime.timedelta(seconds=76)),
+        ],
+    )
+
+
+# %% penalties
+
+
+@pytest.fixture
+def three_shido(
+    contest_date: datetime.date,
+    white_competitor: Competitor,
+    blue_competitor: Competitor,
+) -> ContestTimeline:
+    """
+    A contest in which the athlete in blue is given a shido for a false attack, one for
+    a negative position and a third, for leg grabbing, after each Mate.
+    """
+    blue = blue_competitor.athlete
+    return ContestTimeline(
+        contest_date=contest_date,
+        first_called=white_competitor,
+        second_called=blue_competitor,
+        events=[
+            Hajime(announced_at=datetime.timedelta(seconds=0)),
+            Mate(announced_at=datetime.timedelta(seconds=40)),
+            Shido(
+                announced_at=datetime.timedelta(seconds=41),
+                athlete=blue,
+                prohibited_act=ProhibitedAct.FALSE_ATTACK,
+            ),
+            Hajime(announced_at=datetime.timedelta(seconds=45)),
+            Mate(announced_at=datetime.timedelta(seconds=90)),
+            Shido(
+                announced_at=datetime.timedelta(seconds=91),
+                athlete=blue,
+                prohibited_act=ProhibitedAct.NEGATIVE_POSITION,
+            ),
+            Hajime(announced_at=datetime.timedelta(seconds=95)),
+            Mate(announced_at=datetime.timedelta(seconds=130)),
+            Shido(
+                announced_at=datetime.timedelta(seconds=131),
+                athlete=blue,
+                prohibited_act=ProhibitedAct.LEG_GRABBING,
+            ),
+            SoreMade(announced_at=datetime.timedelta(seconds=132)),
+        ],
+    )
+
+
+@pytest.fixture
+def kawazu_gake_after_a_shido(
+    contest_date: datetime.date,
+    white_competitor: Competitor,
+    blue_competitor: Competitor,
+) -> ContestTimeline:
+    """
+    A contest in which the athlete in blue is given a shido without a recorded reason,
+    then direct hansoku-make for kawazu-gake.
+    """
+    blue = blue_competitor.athlete
+    return ContestTimeline(
+        contest_date=contest_date,
+        first_called=white_competitor,
+        second_called=blue_competitor,
+        events=[
+            Hajime(announced_at=datetime.timedelta(seconds=0)),
+            Mate(announced_at=datetime.timedelta(seconds=30)),
+            Shido(announced_at=datetime.timedelta(seconds=31), athlete=blue),
+            Hajime(announced_at=datetime.timedelta(seconds=35)),
+            Mate(announced_at=datetime.timedelta(seconds=70)),
+            HansokuMake(
+                announced_at=datetime.timedelta(seconds=90),
+                athlete=blue,
+                prohibited_act=ProhibitedAct.KAWAZU_GAKE,
+            ),
+            SoreMade(announced_at=datetime.timedelta(seconds=91)),
+        ],
+    )
+
+
+@pytest.fixture
+def derogatory_gesture_after_the_third_shido(
+    three_shido: ContestTimeline, blue_competitor: Competitor
+) -> ContestTimeline:
+    """
+    The contest of :func:`three_shido`, after whose Sore-made the athlete in blue makes
+    a derogatory gesture and is given direct hansoku-make.
+    """
+    return ContestTimeline(
+        contest_date=three_shido.contest_date,
+        first_called=three_shido.first_called,
+        second_called=three_shido.second_called,
+        events=[
+            *three_shido.events,
+            HansokuMake(
+                announced_at=datetime.timedelta(seconds=140),
+                athlete=blue_competitor.athlete,
+                prohibited_act=ProhibitedAct.DEROGATORY_CALLS_OR_GESTURES,
+            ),
+        ],
+    )
+
+
+@pytest.fixture
+def head_dive(
+    contest_date: datetime.date,
+    white_competitor: Competitor,
+    blue_competitor: Competitor,
+) -> ContestTimeline:
+    """
+    A contest in which the athlete in white dives head first into an uchi-mata and is
+    given direct hansoku-make.
+    """
+    return ContestTimeline(
+        contest_date=contest_date,
+        first_called=white_competitor,
+        second_called=blue_competitor,
+        events=[
+            Hajime(announced_at=datetime.timedelta(seconds=0)),
+            Mate(announced_at=datetime.timedelta(seconds=55)),
+            HansokuMake(
+                announced_at=datetime.timedelta(seconds=75),
+                athlete=white_competitor.athlete,
+                prohibited_act=ProhibitedAct.HEAD_DIVING,
+            ),
+            SoreMade(announced_at=datetime.timedelta(seconds=76)),
+        ],
+    )
+
+
+@pytest.fixture
+def hand_forced_onto_the_face(
+    contest_date: datetime.date,
+    white_competitor: Competitor,
+    blue_competitor: Competitor,
+) -> ContestTimeline:
+    """
+    A contest in which the athlete in blue forces a hand onto the face of the athlete in
+    white in an obvious anti-sporting manner and is given direct hansoku-make for it.
+    """
+    return ContestTimeline(
+        contest_date=contest_date,
+        first_called=white_competitor,
+        second_called=blue_competitor,
+        events=[
+            Hajime(announced_at=datetime.timedelta(seconds=0)),
+            Mate(announced_at=datetime.timedelta(seconds=20)),
+            HansokuMake(
+                announced_at=datetime.timedelta(seconds=40),
+                athlete=blue_competitor.athlete,
+                prohibited_act=ProhibitedAct.HAND_OR_FOOT_ON_THE_FACE,
+            ),
+            SoreMade(announced_at=datetime.timedelta(seconds=41)),
         ],
     )
