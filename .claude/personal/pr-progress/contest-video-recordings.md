@@ -1,11 +1,11 @@
 ## Plan
-- Map arm signals to the Article 4 gestures, telling waza-ari, mate and shido apart
-- Check the Commons contest's signals against a timeline a person writes down
+- Hand keypoints (whole-body pose model) to tell mate, waza-ari and shido apart by the hand, as Article 4 words them
+- Osaekomi, toketa and yuko estimates; a timeline a person checked for precision and recall
 
 ## Done
-- Article 4 gestures quoted as 19 RefereeingRule members (f86ef7b)
-- Detection, ONNX on the graphics card, contest-people tracker with a half-second wait, RTMPose keypoints, arm postures and held signals; 27 tests pass on neem-4 with the real models
-- Pipeline over the Commons contest: 17 shoulder-height signals, the deciding call among them
+- Detection, tracking with a half-second wait, RTMPose keypoints, arm signals grouped per posture
+- Article 4 quoted (19 members); announcement estimator without a scoreboard; new rule allowing estimates from video (3f0b6b0)
+- Commons contest: the one waza-ari found; three long mates in groundwork taken for waza-ari; the two shido missed
 
 ## Next
-- The user's review of PR #9 and the Article 4 wording
+- The user's choice on the whole-body pose model
