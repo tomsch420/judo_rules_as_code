@@ -43,19 +43,6 @@ tracks:
   name: Ranking and qualification
   wave: tournament
 items:
-- id: contest-time-and-golden-score
-  title: Regular time, golden score and the winner of a contest
-  branch: contest-time-and-golden-score
-  track: contest-rules
-  pull_request_number: 8
-  session: https://claude.ai/code/session_01LzY41MVVxc5qKxniXFwn25
-  depends_on: []
-  status: in progress
-  notes: 'Contest duration per category and edition; end at ippon, hansoku-make or time; golden
-    score and what decides it; withdrawal, injury (kiken-gachi, fusen-gachi). The ContestOutcome
-    names the winner, how they won and every provision that decided it.
-
-    '
 - id: rule-verbalization
   title: Verbalize each rule from its EQL, exceptions included
   branch: rule-verbalization
@@ -72,8 +59,7 @@ items:
   title: Replay published contests and compare the derived winner with the official result
   branch: contest-replay-evaluation
   track: explanation
-  depends_on:
-  - contest-time-and-golden-score
+  depends_on: []
   status: blocked
   notes: 'Read recorded contests (scores, penalties, times) from a published source and replay
     them through the timeline; report every contest whose derived outcome differs from the
@@ -109,8 +95,7 @@ items:
   title: Draw, seeding and the elimination system with repechage
   branch: draw-seeding-and-repechage
   track: organisation
-  depends_on:
-  - contest-time-and-golden-score
+  depends_on: []
   status: not started
   notes: 'Seeds placed by ranking position as the SOR states, taken as input until world-ranking-points
     lands; the bracket, repechage for losers of the quarter-final winners, two bronze medals;
