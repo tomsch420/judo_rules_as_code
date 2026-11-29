@@ -33,6 +33,13 @@ class RulebookRules(Section):
         "until a referee or the International Judo Federation's text settles it; the code never guesses"
     )
 
+    AN_ESTIMATE_FROM_VIDEO_NAMES_ITS_GESTURE_AND_CONFIDENCE = (
+        "What a video shows may be estimated, unlike a reading of the rulebook: an "
+        "announcement detected from the referee names the Article 4 gesture member it "
+        "matched and a confidence, and stays apart from the announcements a timeline is "
+        "given"
+    )
+
 
 # %% abbreviations
 

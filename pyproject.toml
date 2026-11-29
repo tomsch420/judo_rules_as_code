@@ -11,6 +11,9 @@ requires-python = ">=3.12"
 # the tip krrood is developed at, so the continuous integration installs all three from cram2/main first
 dependencies = [
     "krrood",
+    "numpy",
+    "onnxruntime",
+    "opencv-python-headless",
     "probabilistic_model",
     "random_events",
     "sqlalchemy",
