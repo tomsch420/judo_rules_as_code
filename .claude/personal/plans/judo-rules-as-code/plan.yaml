@@ -141,8 +141,10 @@ items:
   title: A contest video as input, from the owner's own recordings
   branch: contest-video-recordings
   track: contest-video
+  pull_request_number: 9
+  session: https://claude.ai/code/session_01LzY41MVVxc5qKxniXFwn25
   depends_on: []
-  status: not started
+  status: in progress
   notes: 'A video reference (local file, contest date, competitors), frame reading, and the
     detected event: the referee event, its video time and the detector''s confidence. A detected
     timeline is an ordinary ContestTimeline. An evaluation gives precision and recall per
