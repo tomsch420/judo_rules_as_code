@@ -67,6 +67,30 @@ class BoundingBox:
     The row of the rectangle's bottom edge.
     """
 
+    @property
+    def area(self) -> float:
+        """
+        The rectangle's area in square pixels.
+        """
+        return max(self.right - self.left, 0) * max(self.bottom - self.top, 0)
+
+    def intersection_over_union(self, *, other: BoundingBox) -> float:
+        """
+        :param other: Another rectangle in the same frame.
+        :return: The area the two share over the area they cover together, 0 for
+            rectangles apart and 1 for the same rectangle.
+        """
+        shared = BoundingBox(
+            left=max(self.left, other.left),
+            top=max(self.top, other.top),
+            right=min(self.right, other.right),
+            bottom=min(self.bottom, other.bottom),
+        ).area
+        covered = self.area + other.area - shared
+        if covered == 0:
+            return 0.0
+        return shared / covered
+
 
 @dataclass(frozen=True, kw_only=True)
 class DetectedPerson:

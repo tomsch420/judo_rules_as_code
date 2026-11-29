@@ -13,7 +13,14 @@ import onnxruntime
 import pytest
 
 from judo_rules_as_code.video.detection import PersonDetector, PersonRole
-from judo_rules_as_code.video.onnx_model import OnnxDetectionModel
+from judo_rules_as_code.video.contest_people import ContestPeopleTracker
+from judo_rules_as_code.video.onnx_model import OnnxDetectionModel, OnnxPoseModel
+from judo_rules_as_code.video.pose import PoseEstimator
+from judo_rules_as_code.video.referee_signal import (
+    ArmPosture,
+    ArmPostureClassifier,
+    ArmSide,
+)
 from judo_rules_as_code.video.recording import VideoFrame
 
 # %% model
@@ -29,6 +36,11 @@ class RealModelEnvironmentVariable(StrEnum):
     The path of the ONNX export of the weights of Santos et al.
     """
 
+    POSE_MODEL = "JUDO_POSE_MODEL"
+    """
+    The path of the ONNX export of RTMPose's body model.
+    """
+
 
 @pytest.fixture
 def onnx_model() -> OnnxDetectionModel:
@@ -41,6 +53,17 @@ def onnx_model() -> OnnxDetectionModel:
             f"{RealModelEnvironmentVariable.PERSON_DETECTION_MODEL} names no model."
         )
     return OnnxDetectionModel(path=Path(path))
+
+
+@pytest.fixture
+def onnx_pose_model() -> OnnxPoseModel:
+    """
+    The pose model the environment names, or a skip without one.
+    """
+    path = os.environ.get(RealModelEnvironmentVariable.POSE_MODEL)
+    if path is None:
+        pytest.skip(f"{RealModelEnvironmentVariable.POSE_MODEL} names no model.")
+    return OnnxPoseModel(path=Path(path))
 
 
 # %% real model
@@ -77,3 +100,26 @@ def test_the_referee_and_both_athletes_are_found_in_a_contest_still(
     """
     people = PersonDetector(model=onnx_model).detect_people(frame=contest_still)
     assert {person.role for person in people} == set(PersonRole)
+
+
+def test_the_walking_referee_holds_both_arms_lowered(
+    onnx_model: OnnxDetectionModel,
+    onnx_pose_model: OnnxPoseModel,
+    contest_still: VideoFrame,
+):
+    """
+    The contest's referee, walking past the athletes with both arms down in the still,
+    is read with both arms lowered.
+    """
+    people = ContestPeopleTracker().follow(
+        video_time=contest_still.video_time,
+        people=PersonDetector(model=onnx_model).detect_people(frame=contest_still),
+    )
+    pose = PoseEstimator(model=onnx_pose_model).estimate_pose(
+        frame=contest_still, bounding_box=people.referee.bounding_box
+    )
+    classifier = ArmPostureClassifier()
+    assert [classifier.classify(pose=pose, arm=arm) for arm in ArmSide] == [
+        ArmPosture.LOWERED,
+        ArmPosture.LOWERED,
+    ]
