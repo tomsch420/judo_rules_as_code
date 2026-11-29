@@ -138,18 +138,20 @@ items:
 
     '
 - id: contest-video-recordings
-  title: A contest video as input, from the owner's own recordings
+  title: A contest video as input, and the referee and the two athletes found in its frames
   branch: contest-video-recordings
   track: contest-video
   pull_request_number: 9
   session: https://claude.ai/code/session_01LzY41MVVxc5qKxniXFwn25
   depends_on: []
   status: in progress
-  notes: 'A video reference (local file, contest date, competitors), frame reading, and the
-    detected event: the referee event, its video time and the detector''s confidence. A detected
-    timeline is an ordinary ContestTimeline. An evaluation gives precision and recall per
-    event type against a timeline a person checked. Video is never committed; a short recording
-    the owner licenses may serve as a test fixture. Ask before adding the frame-reading library.
+  notes: 'A video reference to a local file, from the owner''s own recordings or freely
+    licensed ones such as the contests on Wikimedia Commons; frame reading with opencv; and
+    the referee and the two athletes detected in each frame with the CC BY 4.0 weights of Santos
+    et al. (Zenodo record 22088412), converted once to ONNX and run with onnxruntime. The real
+    model runs on neem-4; tests mock its output and read a committed still of a CC BY contest.
+    Video is never committed. The detected referee event and the precision and recall against
+    a checked timeline come with the first event detector.
 
     '
 - id: public-contest-videos
