@@ -53,3 +53,26 @@ def test_a_timeline_reads_back_with_its_scores(
     restored = in_memory_testing_session.query(ContestTimelineDAO).one().from_dao()
 
     assert restored == timeline
+
+
+@pytest.mark.parametrize(
+    "timeline_fixture", ["three_shido", "kawazu_gake_after_a_shido"]
+)
+def test_a_timeline_reads_back_with_its_penalties(
+    in_memory_testing_session, request: pytest.FixtureRequest, timeline_fixture: str
+):
+    """
+    Shido, with or without their act, and direct hansoku-make read back as they were
+    given.
+    """
+    from judo_rules_as_code.object_relational_mapping.ormatic_interface import (
+        ContestTimelineDAO,
+    )
+
+    timeline = request.getfixturevalue(timeline_fixture)
+    in_memory_testing_session.add(to_dao(timeline))
+    in_memory_testing_session.commit()
+
+    restored = in_memory_testing_session.query(ContestTimelineDAO).one().from_dao()
+
+    assert restored == timeline

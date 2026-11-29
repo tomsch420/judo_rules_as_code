@@ -16,8 +16,15 @@ from judo_rules_as_code.contest.athlete import Athlete
 from judo_rules_as_code.contest.exceptions import (
     AnnouncementOutOfOrder,
     CancellationBeforeOpinion,
+    ContinuationAfterSlightInfringementIsUnsettled,
     HoldScoreDisagreesWithOsaekomiTime,
     HoldScoreForTheHeldAthlete,
+    ShidoForGraveInfringement,
+)
+from judo_rules_as_code.rulebook.prohibited_act import (
+    CompetitionContinuation,
+    PenaltyGroup,
+    ProhibitedAct,
 )
 from judo_rules_as_code.rulebook.refereeing_parameter import RefereeingParameter
 from judo_rules_as_code.rulebook.rule import RefereeingRule
@@ -475,10 +482,84 @@ class LossOfConsciousnessScore(IpponScore):
 
 
 @dataclass(frozen=True, kw_only=True)
-class Shido(ExpressedOpinion):
+class Penalty(ExpressedOpinion, ABC):
+    """
+    A penalty given to an athlete for a prohibited act.
+    """
+
+    @abstractmethod
+    def penalising_rules(self) -> list[RefereeingRule]:
+        """
+        :return: The rules that penalise the act, each named once.
+        """
+
+
+@dataclass(frozen=True, kw_only=True)
+class Shido(Penalty):
     """
     A shido given to an athlete.
     """
+
+    prohibited_act: ProhibitedAct | None = None
+    """
+    The act the shido is given for; ``None`` when the record does not give it.
+    """
+
+    def __post_init__(self) -> None:
+        """
+        :raises ShidoForGraveInfringement: When the act is penalised with hansoku-make.
+        """
+        if (
+            self.prohibited_act is not None
+            and self.prohibited_act.group is not PenaltyGroup.SLIGHT_INFRINGEMENT
+        ):
+            raise ShidoForGraveInfringement(shido=self)
+
+    def penalising_rules(self) -> list[RefereeingRule]:
+        """
+        Names the act's rule after the rule of slight infringements, when the act is
+        known, as :meth:`Penalty.penalising_rules` asks.
+        """
+        if self.prohibited_act is None:
+            return [PenaltyGroup.SLIGHT_INFRINGEMENT.value]
+        return [PenaltyGroup.SLIGHT_INFRINGEMENT.value, self.prohibited_act.rule]
+
+
+@dataclass(frozen=True, kw_only=True)
+class HansokuMake(Penalty):
+    """
+    A direct hansoku-make given to an athlete.
+    """
+
+    prohibited_act: ProhibitedAct
+    """
+    The act the hansoku-make is given for, which may be a slight infringement done in
+    an obvious anti-sporting manner.
+    """
+
+    def penalising_rules(self) -> list[RefereeingRule]:
+        """
+        Names the act's group and the act; a slight infringement also by the rule that
+        lets it be evaluated as hansoku-make, as :meth:`Penalty.penalising_rules` asks.
+        """
+        group = self.prohibited_act.group
+        if group is PenaltyGroup.SLIGHT_INFRINGEMENT:
+            return [
+                RefereeingRule.SLIGHT_INFRINGEMENT_EVALUATED_AS_HANSOKU_MAKE,
+                self.prohibited_act.rule,
+            ]
+        return [group.value, self.prohibited_act.rule]
+
+    def continuation(self) -> CompetitionContinuation:
+        """
+        :return: Whether the athlete may continue in the competition.
+        :raises ContinuationAfterSlightInfringementIsUnsettled: When the act is a
+            slight infringement, for which the rulebook does not say.
+        """
+        continuation = self.prohibited_act.group.direct_hansoku_make_continuation
+        if continuation is None:
+            raise ContinuationAfterSlightInfringementIsUnsettled(hansoku_make=self)
+        return continuation
 
 
 # %% corrections

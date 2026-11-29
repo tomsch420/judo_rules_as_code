@@ -6,6 +6,7 @@ derived from it.
 from __future__ import annotations
 
 import datetime
+from abc import ABC
 from dataclasses import dataclass
 
 from krrood.exceptions import DataclassException
@@ -17,9 +18,11 @@ if TYPE_CHECKING:
         Cancellation,
         ClockAnnouncement,
         ContestPhase,
+        HansokuMake,
         HoldScore,
         Osaekomi,
         RefereeEvent,
+        Shido,
     )
 
 # %% order of announcements
@@ -292,25 +295,115 @@ class HoldScoredTwice(DataclassException):
 
 
 @dataclass(kw_only=True)
-class ScoreCancellationRuleIsUnsettled(DataclassException):
+class CancellationRuleIsUnsettled(DataclassException, ABC):
     """
-    A tally across a cancelled score, which would have to name the paragraph of the
+    A tally across a cancelled opinion, which would have to name the paragraph of the
     cancellation gesture that the refereeing rules do not number.
     """
 
     cancellation: Cancellation
     """
-    The cancellation of the score.
+    The cancellation of the opinion.
     """
 
     def error_message(self) -> str:
         return (
-            f"The cancellation at {self.cancellation.announced_at} withdraws a score, "
-            f"and which paragraph of Article 4 cancels it is not settled."
+            f"The cancellation at {self.cancellation.announced_at} withdraws a "
+            f"{type(self.cancellation.cancelled).__name__}, and which paragraph of "
+            f"Article 4 cancels it is not settled."
         )
 
     def suggest_correction(self) -> str:
         return (
             "Ask for a moment before the cancellation, or settle the paragraph with "
             "the International Judo Federation's text first."
+        )
+
+
+@dataclass(kw_only=True)
+class ScoreCancellationRuleIsUnsettled(CancellationRuleIsUnsettled):
+    """
+    A score tally across a cancelled score.
+    """
+
+
+@dataclass(kw_only=True)
+class PenaltyCancellationRuleIsUnsettled(CancellationRuleIsUnsettled):
+    """
+    A penalty tally across a cancelled penalty.
+    """
+
+
+# %% penalties
+
+
+@dataclass(kw_only=True)
+class ShidoForGraveInfringement(DataclassException):
+    """
+    A shido given for an act the refereeing rules penalise with hansoku-make.
+    """
+
+    shido: Shido
+    """
+    The shido given.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The shido at {self.shido.announced_at} is given for "
+            f"{self.shido.prohibited_act.name}, which is penalised with hansoku-make."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Give a direct hansoku-make for the act, or check the act recorded."
+
+
+@dataclass(kw_only=True)
+class ContinuationAfterSlightInfringementIsUnsettled(DataclassException):
+    """
+    A direct hansoku-make for a slight infringement, after which the refereeing rules do
+    not say whether the athlete may continue in the competition.
+    """
+
+    hansoku_make: HansokuMake
+    """
+    The hansoku-make given.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"Whether the athlete given hansoku-make at "
+            f"{self.hansoku_make.announced_at} for "
+            f"{self.hansoku_make.prohibited_act.name} may continue in the competition "
+            f"is not settled."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Settle the reading with a referee or the International Judo Federation's "
+            "text first."
+        )
+
+
+@dataclass(kw_only=True)
+class DirectHansokuMakeGivenTwice(DataclassException):
+    """
+    An athlete with more than one standing direct hansoku-make.
+    """
+
+    athlete: Athlete
+    """
+    The athlete penalised.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.athlete.given_name} {self.athlete.family_name} has more than one "
+            f"standing direct hansoku-make."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Cancel all but one, or settle with a referee which one decides the "
+            "athlete's continuation in the competition."
         )

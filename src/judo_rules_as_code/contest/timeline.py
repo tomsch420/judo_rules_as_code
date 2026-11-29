@@ -6,15 +6,21 @@ moment is derived.
 from __future__ import annotations
 
 import datetime
+from abc import ABC, abstractmethod
 from collections import Counter
 from dataclasses import dataclass
 
 from krrood.entity_query_language.factories import (
+    add,
+    alternative,
     an,
     and_,
+    deduced_variable,
     entity,
     exists,
+    inference,
     not_,
+    refinement,
     variable,
 )
 
@@ -24,22 +30,30 @@ from judo_rules_as_code.contest.event import (
     ClockAnnouncement,
     ContestPhase,
     ExpressedOpinion,
+    HansokuMake,
     HoldScore,
     Osaekomi,
+    Penalty,
     RefereeEvent,
     Score,
+    Shido,
     SonoMama,
     TechnicalScore,
 )
 from judo_rules_as_code.contest.exceptions import (
     AthleteNotInContest,
     CompetitorsLookAlike,
+    DirectHansokuMakeGivenTwice,
     EventsOutOfChronologicalOrder,
     HoldScoredTwice,
     OsaekomiAcrossSonoMamaIsUnsettled,
     OsaekomiNotYetAnnounced,
+    PenaltyCancellationRuleIsUnsettled,
     ScoreCancellationRuleIsUnsettled,
 )
+from judo_rules_as_code.rulebook.dated_parameter import CountValue
+from judo_rules_as_code.rulebook.prohibited_act import CompetitionContinuation
+from judo_rules_as_code.rulebook.refereeing_parameter import RefereeingParameter
 from judo_rules_as_code.rulebook.rule import RefereeingRule
 
 # %% derived durations
@@ -189,6 +203,196 @@ class ScoreTally:
         if not candidates:
             return None
         return min(candidates, key=lambda ippon: ippon.scores[-1].announced_at)
+
+
+# %% penalty tally
+
+
+@dataclass(kw_only=True)
+class DecidedContinuation:
+    """
+    Whether an athlete given hansoku-make may continue in the competition, with the
+    rules that decided it.
+    """
+
+    continuation: CompetitionContinuation
+    """
+    Whether the athlete may continue.
+    """
+
+    rules: list[RefereeingRule]
+    """
+    The rules that decided it, each named once.
+    """
+
+
+@dataclass(kw_only=True)
+class DecidedHansokuMake(ABC):
+    """
+    The hansoku-make of an athlete, by which the opponent wins the contest by ippon.
+    """
+
+    @abstractmethod
+    def penalties(self) -> list[Penalty]:
+        """
+        :return: The penalties that make the hansoku-make, in the order they were given.
+        """
+
+    @abstractmethod
+    def rules(self) -> list[RefereeingRule]:
+        """
+        :return: The rules that decided the hansoku-make, each named once.
+        """
+
+    @abstractmethod
+    def continuation(self) -> DecidedContinuation:
+        """
+        :return: Whether the athlete may continue in the competition.
+        """
+
+
+@dataclass(kw_only=True)
+class IndirectHansokuMake(DecidedHansokuMake):
+    """
+    The hansoku-make of an athlete whose standing shido reach the limit in force.
+    """
+
+    shido: list[Shido]
+    """
+    The shido up to and including the one that reaches the limit.
+    """
+
+    shido_limit: CountValue
+    """
+    The count of shido that is hansoku-make on the contest date.
+    """
+
+    def penalties(self) -> list[Penalty]:
+        return list(self.shido)
+
+    def rules(self) -> list[RefereeingRule]:
+        rules = [rule for shido in self.shido for rule in shido.penalising_rules()]
+        return list(
+            dict.fromkeys(
+                rules
+                + [
+                    self.shido_limit.rule,
+                    RefereeingRule.INDIRECT_OR_DIRECT_HANSOKU_MAKE,
+                ]
+            )
+        )
+
+    def continuation(self) -> DecidedContinuation:
+        return DecidedContinuation(
+            continuation=CompetitionContinuation.MAY_CONTINUE,
+            rules=[self.shido_limit.rule],
+        )
+
+
+@dataclass(kw_only=True)
+class DirectHansokuMake(DecidedHansokuMake):
+    """
+    The hansoku-make of an athlete given a direct hansoku-make.
+    """
+
+    hansoku_make: HansokuMake
+    """
+    The direct hansoku-make.
+    """
+
+    def penalties(self) -> list[Penalty]:
+        return [self.hansoku_make]
+
+    def rules(self) -> list[RefereeingRule]:
+        return list(
+            dict.fromkeys(
+                self.hansoku_make.penalising_rules()
+                + [RefereeingRule.INDIRECT_OR_DIRECT_HANSOKU_MAKE]
+            )
+        )
+
+    def continuation(self) -> DecidedContinuation:
+        """
+        :raises ContinuationAfterSlightInfringementIsUnsettled: When the hansoku-make
+            is given for a slight infringement.
+        """
+        return DecidedContinuation(
+            continuation=self.hansoku_make.continuation(),
+            rules=[self.hansoku_make.prohibited_act.group.value],
+        )
+
+
+@dataclass(kw_only=True)
+class PenaltyTally:
+    """
+    The penalties of one athlete standing at a moment of a contest.
+    """
+
+    athlete: Athlete
+    """
+    The athlete the penalties are given to.
+    """
+
+    shido: list[Shido]
+    """
+    The standing shido in the order they were given.
+    """
+
+    direct_hansoku_make: HansokuMake | None
+    """
+    The standing direct hansoku-make, ``None`` when there is none.
+    """
+
+    shido_limit: CountValue
+    """
+    The count of shido that is hansoku-make on the contest date.
+    """
+
+    @property
+    def number_of_shido(self) -> int:
+        """
+        The number of standing shido.
+        """
+        return len(self.shido)
+
+    @property
+    def shido_reaching_the_limit(self) -> list[Shido]:
+        """
+        The standing shido up to and including the one that reaches the limit.
+        """
+        return self.shido[: self.shido_limit.value]
+
+    def shido_count(self) -> DecidedCount:
+        """
+        :return: How many shido stand, with the rules that penalise each.
+        """
+        rules = [rule for shido in self.shido for rule in shido.penalising_rules()]
+        return DecidedCount(count=len(self.shido), rules=list(dict.fromkeys(rules)))
+
+    def hansoku_make(self) -> DecidedHansokuMake | None:
+        """
+        :return: The athlete's hansoku-make: by the shido limit, except where a direct
+            hansoku-make stands, which takes priority; ``None`` when there is neither.
+        """
+        tally = variable(PenaltyTally, domain=[self])
+        decision = deduced_variable(DecidedHansokuMake)
+        direct_hansoku_make_stands = tally.direct_hansoku_make != None
+        direct = inference(DirectHansokuMake)(hansoku_make=tally.direct_hansoku_make)
+        query = an(
+            entity(decision).where(tally.number_of_shido >= tally.shido_limit.value)
+        )
+        with query:
+            add(
+                decision,
+                inference(IndirectHansokuMake)(
+                    shido=tally.shido_reaching_the_limit, shido_limit=tally.shido_limit
+                ),
+            )
+            with refinement(direct_hansoku_make_stands):
+                add(decision, direct)
+            with alternative(direct_hansoku_make_stands):
+                add(decision, direct)
+        return next(iter(query.tolist()), None)
 
 
 # %% phase changes
@@ -397,15 +601,11 @@ class ContestTimeline:
             cancelled by the moment.
         :raises HoldScoredTwice: When one hold has more than one standing score.
         """
-        for event in self.events:
-            if event.announced_at > moment:
-                break
-            if (
-                isinstance(event, Cancellation)
-                and isinstance(event.cancelled, Score)
-                and event.cancelled.athlete == athlete
-            ):
-                raise ScoreCancellationRuleIsUnsettled(cancellation=event)
+        cancellations = self.cancellations(
+            athlete=athlete, moment=moment, opinion_type=Score
+        )
+        if cancellations:
+            raise ScoreCancellationRuleIsUnsettled(cancellation=cancellations[0])
         scores = [
             opinion
             for opinion in self.standing_opinions(moment=moment)
@@ -424,3 +624,61 @@ class ContestTimeline:
                 for score in scores
             ],
         )
+
+    def penalty_tally(
+        self, *, athlete: Athlete, moment: datetime.timedelta
+    ) -> PenaltyTally:
+        """
+        :param athlete: The athlete whose penalties are tallied.
+        :param moment: The real time asked for.
+        :return: The athlete's penalties standing at the moment, with the shido limit
+            in force on the contest date.
+        :raises PenaltyCancellationRuleIsUnsettled: When one of the athlete's
+            penalties is cancelled by the moment.
+        :raises DirectHansokuMakeGivenTwice: When more than one direct hansoku-make
+            stands for the athlete.
+        """
+        cancellations = self.cancellations(
+            athlete=athlete, moment=moment, opinion_type=Penalty
+        )
+        if cancellations:
+            raise PenaltyCancellationRuleIsUnsettled(cancellation=cancellations[0])
+        penalties = [
+            opinion
+            for opinion in self.standing_opinions(moment=moment)
+            if isinstance(opinion, Penalty) and opinion.athlete == athlete
+        ]
+        direct = [penalty for penalty in penalties if isinstance(penalty, HansokuMake)]
+        if len(direct) > 1:
+            raise DirectHansokuMakeGivenTwice(athlete=athlete)
+        return PenaltyTally(
+            athlete=athlete,
+            shido=[penalty for penalty in penalties if isinstance(penalty, Shido)],
+            direct_hansoku_make=next(iter(direct), None),
+            shido_limit=RefereeingParameter.SHIDO_COUNT_FOR_HANSOKU_MAKE.value.value_on(
+                day=self.contest_date
+            ),
+        )
+
+    def cancellations(
+        self,
+        *,
+        athlete: Athlete,
+        moment: datetime.timedelta,
+        opinion_type: type[ExpressedOpinion],
+    ) -> list[Cancellation]:
+        """
+        :param athlete: The athlete whose opinions are looked at.
+        :param moment: The real time up to which cancellations count, inclusive.
+        :param opinion_type: The kind of opinion looked for, such as a score.
+        :return: The cancellations by the moment of the athlete's opinions of that
+            kind, in order.
+        """
+        return [
+            event
+            for event in self.events
+            if event.announced_at <= moment
+            and isinstance(event, Cancellation)
+            and isinstance(event.cancelled, opinion_type)
+            and event.cancelled.athlete == athlete
+        ]
