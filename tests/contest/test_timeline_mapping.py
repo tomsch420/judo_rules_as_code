@@ -76,3 +76,25 @@ def test_a_timeline_reads_back_with_its_penalties(
     restored = in_memory_testing_session.query(ContestTimelineDAO).one().from_dao()
 
     assert restored == timeline
+
+
+@pytest.mark.parametrize(
+    "timeline_fixture", ["absent_at_the_last_call", "injured_by_their_own_action"]
+)
+def test_a_timeline_reads_back_with_its_withdrawal_and_age_category(
+    in_memory_testing_session, request: pytest.FixtureRequest, timeline_fixture: str
+):
+    """
+    A withdrawal reads back with its reason, and the timeline with its age category.
+    """
+    from judo_rules_as_code.object_relational_mapping.ormatic_interface import (
+        ContestTimelineDAO,
+    )
+
+    timeline = request.getfixturevalue(timeline_fixture)
+    in_memory_testing_session.add(to_dao(timeline))
+    in_memory_testing_session.commit()
+
+    restored = in_memory_testing_session.query(ContestTimelineDAO).one().from_dao()
+
+    assert restored == timeline

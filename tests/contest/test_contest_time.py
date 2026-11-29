@@ -17,6 +17,7 @@ from judo_rules_as_code.contest.event import (
     Yoshi,
 )
 from judo_rules_as_code.contest.exceptions import AnnouncementOutOfOrder
+from judo_rules_as_code.rulebook.age_category import AgeCategory
 from judo_rules_as_code.contest.timeline import ContestTimeline
 from judo_rules_as_code.rulebook.rule import RefereeingRule
 
@@ -146,6 +147,7 @@ def test_the_contest_waits_before_the_first_hajime(
 
 def test_yoshi_after_mate_is_out_of_order(
     contest_date: datetime.date,
+    age_category: AgeCategory,
     white_competitor: Competitor,
     blue_competitor: Competitor,
 ):
@@ -155,6 +157,7 @@ def test_yoshi_after_mate_is_out_of_order(
     with pytest.raises(AnnouncementOutOfOrder):
         ContestTimeline(
             contest_date=contest_date,
+            age_category=age_category,
             first_called=white_competitor,
             second_called=blue_competitor,
             events=[
@@ -167,6 +170,7 @@ def test_yoshi_after_mate_is_out_of_order(
 
 def test_sono_mama_while_waiting_is_out_of_order(
     contest_date: datetime.date,
+    age_category: AgeCategory,
     white_competitor: Competitor,
     blue_competitor: Competitor,
 ):
@@ -176,6 +180,7 @@ def test_sono_mama_while_waiting_is_out_of_order(
     with pytest.raises(AnnouncementOutOfOrder):
         ContestTimeline(
             contest_date=contest_date,
+            age_category=age_category,
             first_called=white_competitor,
             second_called=blue_competitor,
             events=[
@@ -188,6 +193,7 @@ def test_sono_mama_while_waiting_is_out_of_order(
 
 def test_mate_after_sono_mama_waits_for_hajime(
     contest_date: datetime.date,
+    age_category: AgeCategory,
     white_competitor: Competitor,
     blue_competitor: Competitor,
 ):
@@ -197,6 +203,7 @@ def test_mate_after_sono_mama_waits_for_hajime(
     """
     timeline = ContestTimeline(
         contest_date=contest_date,
+        age_category=age_category,
         first_called=white_competitor,
         second_called=blue_competitor,
         events=[

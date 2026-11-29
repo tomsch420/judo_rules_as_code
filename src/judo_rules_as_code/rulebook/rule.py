@@ -53,10 +53,10 @@ class Provision:
 
     paragraph: str | None
     """
-    The paragraph's number or letter as the rulebook writes it, a point as it cites
-    one (``point 7 a)``), or a sub-heading with its letter (``Ippon evaluation in
-    ne-waza a)``); where it prints none, the paragraph's position in the article;
-    ``None`` for the whole article.
+    The paragraph's number or letter as the rulebook writes it, a point as it cites one
+    (``point 7 a)``), or a sub-heading with its letter (``Ippon evaluation in ne-waza
+    a)``); where it prints none, the paragraph's position in the article; ``None`` for
+    the whole article.
     """
 
     title: str
@@ -152,6 +152,24 @@ class RefereeingRule(InternationalJudoFederationRule):
     """
     A hold scores yuko from five seconds on.
     """
+    OSAEKOMI_EXTENDS_REGULAR_TIME = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(8,)),
+        "4",
+        "Technique Coinciding with the Time Signal",
+        "If Osaekomi! started in regular time (not in golden score) and the remaining "
+        "time is insufficient to allow for the completion of the Osaekomi!, the time "
+        "allotted for the contest shall be extended until either ippon (or equivalence "
+        "yuko or waza-ari) is announced or the referee announces Sore-made!, or to "
+        "allow until Toketa! and the referee announces Sore-Made!. During that time the "
+        "athlete who receives the Osaekomi! (uke) can counterattack by applying "
+        "shime-waza or kansetsu-waza. The time will continue until the announcement of "
+        "ippon (or equivalence), or Sore-made!.",
+    )
+    """
+    A hold running when regular time expires extends the contest until it scores or
+    ends.
+    """
     APPLICATION_OF_MATE = (
         RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
         ArticleNumber(levels=(11,)),
@@ -231,6 +249,126 @@ class RefereeingRule(InternationalJudoFederationRule):
     )
     """
     Sore-made ends the contest.
+    """
+    SORE_MADE_AT_IPPON = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(13,)),
+        "2 a)",
+        "End of the Contest",
+        "When one athlete scores ippon or waza-ari-awasete-ippon (Articles 15 and 16).",
+    )
+    """
+    Ippon ends the contest.
+    """
+    SORE_MADE_AT_HANSOKU_MAKE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(13,)),
+        "2 b)",
+        "End of the Contest",
+        "In the case of hansoku-make (Article 18).",
+    )
+    """
+    Hansoku-make ends the contest.
+    """
+    SORE_MADE_AT_KIKEN_GACHI = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(13,)),
+        "2 c)",
+        "End of the Contest",
+        "In the case of kiken-gachi (Articles 19 and 20).",
+    )
+    """
+    Kiken-gachi ends the contest.
+    """
+    SORE_MADE_AT_THE_END_OF_REGULAR_TIME = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(13,)),
+        "2 d)",
+        "End of the Contest",
+        "When the time allotted for the contest has expired.",
+    )
+    """
+    The expiry of the contest's time ends it.
+    """
+    SORE_MADE_AT_A_SCORE_IN_GOLDEN_SCORE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(13,)),
+        "2 e)",
+        "End of the Contest",
+        "Yuko, waza-ari or ippon score in golden score.",
+    )
+    """
+    Any technical score in golden score ends the contest.
+    """
+    WINNER_BY_IPPON = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(13,)),
+        "3 a)",
+        "End of the Contest",
+        "When one athlete has scored ippon or equivalent, he shall be declared the "
+        "winner.",
+    )
+    """
+    The athlete who scores ippon wins.
+    """
+    GOLDEN_SCORE_AFTER_EQUAL_SCORES = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(13,)),
+        "3 b)",
+        "End of the Contest",
+        "When both athletes have no technical score, or the technical scores are equal "
+        "at the end of the regular contest time, the contest shall continue in golden "
+        "score regardless of the number of shido given.",
+    )
+    """
+    Equal technical scores at the end of regular time continue the contest in golden
+    score, whatever the shido.
+    """
+    GOLDEN_SCORE_PERIOD = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(13,)),
+        "4",
+        "End of the Contest",
+        "In individual and team competitions when contest time ends with the "
+        "circumstances of paragraph 3b. of this article, the referee shall announce "
+        "“Sore-made!” to end the contest temporarily and the athletes shall return to "
+        "their starting positions. The referee shall announce “Hajime!” to restart the "
+        "contest once the scoreboard is ready. There shall be no rest period between "
+        "the end of the original contest and the start of golden score. There is no "
+        "time limit for golden score. Any existing score(s) and/or numbers of shido "
+        "from regular time are carried into the golden score period and will remain on "
+        "the score board. Golden score can be won by a technical score (yuko, waza-ari "
+        "or ippon), hansoku-make (direct or by accumulative shido) or kiken-gachi. If a "
+        "direct hansoku-make is given, the consequences are the same as those in "
+        "regular time. The referee will then announce “Sore-made!”.",
+    )
+    """
+    Golden score has no time limit, carries the scores and shido of regular time over,
+    and is won by a technical score, hansoku-make or kiken-gachi.
+    """
+    KIKEN_GACHI_FOR_DECLINING_GOLDEN_SCORE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(13,)),
+        "4 a)",
+        "End of the Contest",
+        "Should only one athlete exercise his right to participate in the “golden "
+        "score” period, and the other athlete declines, the athlete who wishes to "
+        "compete shall be declared the winner by “kiken-gachi”.",
+    )
+    """
+    An athlete who declines golden score loses by kiken-gachi.
+    """
+    YUKO_FOR_OSAEKOMI_IN_GOLDEN_SCORE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(13,)),
+        "4 d)",
+        "End of the Contest",
+        "“Osaekomi!” starting in golden score If “Osaekomi!” starts in golden score, "
+        "after 5 seconds of osaekomi, tori will be awarded yuko, and the contest will "
+        "end. The referee shall announce “Yuko! Sore-made!”.",
+    )
+    """
+    A hold started in golden score scores yuko after five seconds and ends the contest.
     """
     IPPON_FOR_A_THROW = (
         RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
@@ -1153,4 +1291,166 @@ class RefereeingRule(InternationalJudoFederationRule):
     )
     """
     Any action against the spirit of judo may be penalised with direct hansoku-make.
+    """
+    FUSEN_GACHI = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(19,)),
+        "1",
+        "Default and Withdrawal",
+        "The decision of fusen-gachi (win by default) shall be given to any athlete "
+        "whose opponent does not appear for his contest according to the 30 seconds "
+        "rule.",
+    )
+    """
+    An athlete whose opponent does not appear wins by fusen-gachi.
+    """
+    KIKEN_GACHI = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(19,)),
+        "7",
+        "Default and Withdrawal",
+        "The decision of kiken-gachi shall be given to any athlete whose opponent "
+        "withdraws from the competition for any reason, during the contest.",
+    )
+    """
+    An athlete whose opponent withdraws during the contest wins by kiken-gachi.
+    """
+    REFUSAL_FOR_HYGIENE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(19,)),
+        "8",
+        "Default and Withdrawal",
+        "Any athlete not willing to comply with the requirements of hygiene, hair and "
+        "head cover regulation (see E1.3 Hygiene) shall be refused the right to compete "
+        "and the opponent shall win the contest by fusen-gachi, if the contest has not "
+        "yet started, or by kiken-gachi, if the contest has already started.",
+    )
+    """
+    An athlete refused for hygiene, hair or head cover loses by fusen-gachi before the
+    contest starts, by kiken-gachi after.
+    """
+    LOST_CONTACT_LENS = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(19,)),
+        "9",
+        "Default and Withdrawal",
+        "If an athlete loses a contact lens during the contest and cannot immediately "
+        "recover it, and if he then informs the referee that he cannot continue "
+        "competing without the contact lens, the referee shall give the victory to his "
+        "opponent by kiken-gachi.",
+    )
+    """
+    An athlete who cannot go on without a lost contact lens loses by kiken-gachi.
+    """
+    INJURY_CAUSED_BY_THE_INJURED_ATHLETE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(20,)),
+        "a) 1",
+        "Injury, Illness or Accident",
+        "Where the cause of the injury is attributed to the injured athlete, he shall "
+        "lose the contest.",
+    )
+    """
+    An athlete who caused their own injury loses.
+    """
+    INJURY_OF_UNDETERMINED_CAUSE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(20,)),
+        "a) 2",
+        "Injury, Illness or Accident",
+        "Where it is impossible to determine which of the athletes was the cause of the "
+        "injury, the athlete unable to continue shall lose the contest.",
+    )
+    """
+    An injured athlete unable to continue loses when the cause cannot be determined.
+    """
+    SICKNESS = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(20,)),
+        "b)",
+        "Injury, Illness or Accident",
+        "Sickness, generally, where one athlete is taken sick during a contest and is "
+        "unable to continue, he shall lose the contest.",
+    )
+    """
+    An athlete taken sick and unable to continue loses.
+    """
+    DOCTOR_ADVISES_THE_ATHLETE_CANNOT_CONTINUE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(20,)),
+        "Medical Examinations a)",
+        "Injury, Illness or Accident",
+        "The referee shall call the doctor, if necessary, also inside the contest area, "
+        "to attend to an athlete who has received a severe impact to the head or back "
+        "(spinal column), or whenever the referee has reason to believe there may be a "
+        "grave or serious injury. In either case, the doctor will examine the athlete "
+        "in the shortest time possible and indicate to the referee whether the athlete "
+        "can continue or not. Generally, only one (1) doctor for each athlete is "
+        "allowed on the competition area. Should a doctor require any assistant(s), the "
+        "referee must first be informed. The referee should remain near to the injured "
+        "athlete to ensure that the assistance provided by the doctor is within the "
+        "rules. The coach is never allowed on the competition area of the tatami. "
+        "However, the referee may consult with the IJF Head Referee Director(s) and/or "
+        "the IJF Referee Supervisor(s) and the IJF Medical Commissioner in case they "
+        "need to comment on any decision. If the doctor, after examining an injured "
+        "athlete, advises the referees that the athlete cannot continue the contest the "
+        "referee, after consultation with the IJF Head Referee Director(s) and/or the "
+        "IJF Referee Supervisor(s) and the IJF Medical Commissioner, shall end the "
+        "contest and declare the opponent to be the winner by kiken-gachi.",
+    )
+    """
+    An athlete the doctor finds unable to continue loses by kiken-gachi.
+    """
+    ATHLETE_ASKS_FOR_THE_DOCTOR = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(20,)),
+        "Medical Examinations b)",
+        "Injury, Illness or Accident",
+        "The athlete may ask the referee to call for the doctor, but in this case the "
+        "contest is terminated, and his opponent shall win by kiken-gachi.",
+    )
+    """
+    An athlete who asks for the doctor loses by kiken-gachi.
+    """
+    DOCTOR_ASKS_TO_ATTEND = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(20,)),
+        "Medical Examinations c)",
+        "Injury, Illness or Accident",
+        "The doctor may also ask to attend to his athlete, but in this case the contest "
+        "is terminated, and the opponent will win by kiken-gachi.",
+    )
+    """
+    An athlete whose doctor asks to attend to them loses by kiken-gachi.
+    """
+    THIRD_TREATMENT_OF_A_BLEEDING_INJURY = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(20,)),
+        "Bleeding injuries",
+        "Injury, Illness or Accident",
+        "Bleeding injuries, when a bleeding injury occurs, the referee shall call the "
+        "doctor to assist in stopping and isolating the bleeding, outside the contest "
+        "area, with the presence of another referee assigned to the specific tatami. "
+        "The athlete is not allowed to compete while bleeding. The athlete is allowed "
+        "to receive medical treatment of any type, such as minor bleeding or major "
+        "bleeding, on two (2) occasions only. If an athlete needs treatment for a third "
+        "(3rd) time, the referee shall declare the opponent the winner by kiken-gachi. "
+        "However, in exceptional cases, the IJF AdHoc Commission, in consultation with "
+        "the IJF Medical Commission, may allow the athlete to be treated a third (3rd) "
+        "time.",
+    )
+    """
+    An athlete who needs treatment of a bleeding injury a third time loses by kiken-
+    gachi.
+    """
+    VOMITING = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(20,)),
+        "Vomiting",
+        "Injury, Illness or Accident",
+        "Vomiting by an athlete shall result in kiken-gachi for the other athlete. (See "
+        "paragraph: 4b) Sickness).",
+    )
+    """
+    An athlete who vomits loses by kiken-gachi.
     """
