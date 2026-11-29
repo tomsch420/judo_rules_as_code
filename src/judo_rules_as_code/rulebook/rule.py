@@ -106,6 +106,245 @@ class RefereeingRule(InternationalJudoFederationRule):
         """
         return Rulebook.REFEREEING_RULES
 
+    GESTURES_ARE_HELD_THREE_TO_FIVE_SECONDS = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "1",
+        "Gestures",
+        "The referee shall make gestures as indicated below when taking the following "
+        "actions. The gestures should be maintained for three (3) to five (5) seconds "
+        "while moving to ensure that the score is clearly visible to the IJF Head "
+        "Referee Director(s), IJF Referee Supervisor(s) and the timekeeper(s).",
+    )
+    """
+    A gesture is held for three to five seconds, so the officials can see it.
+    """
+    IPPON_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Ippon",
+        "Gestures",
+        "Ippon (100 points marked as ippon on the scoreboard): the referee raises one "
+        "arm high above the head with the palm of the hand facing forward.",
+    )
+    """
+    Ippon is shown with one arm raised high above the head.
+    """
+    WAZA_ARI_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Waza-ari",
+        "Gestures",
+        "Waza-ari (10 points on the scoreboard): the referee raises one arm sideways "
+        "to shoulder height with the palm of the hand facing downwards. The waza-ari "
+        "gesture: • Should start with the arm across the chest, then sideways to the "
+        "correct finishing position. However, care should be taken when turning to "
+        "keep the athletes within view.",
+    )
+    """
+    Waza-ari is shown with one arm raised sideways to shoulder height.
+    """
+    WAZA_ARI_AWASETE_IPPON_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Waza-ari-awasete-ippon",
+        "Gestures",
+        "Waza-ari-awasete-ippon (two waza-ari score ippon, 100 points, marked as ippon "
+        "on the scoreboard): first waza-ari, then the ippon gesture.",
+    )
+    """
+    A second waza-ari is shown with the waza-ari gesture, then the ippon gesture.
+    """
+    YUKO_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Yuko",
+        "Gestures",
+        "Yuko (1 point on the scoreboard): the referee raises one arm sideways with "
+        "the palm of the hand facing downwards, 45 degrees from his body. The yuko "
+        "gesture: • Should start with the arm across the chest, then sideways to the "
+        "correct finishing position.",
+    )
+    """
+    Yuko is shown with one arm raised sideways, 45 degrees from the body.
+    """
+    OSAEKOMI_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Osaekomi!",
+        "Gestures",
+        "Osaekomi! (Hold is on!): while bending his body towards the athletes, shall "
+        "point his arm, with the palm of the hand facing downwards. The referee must "
+        "check that the timekeeper has started the timer before stopping the gesture "
+        "and returning to a normal position to control the contest.",
+    )
+    """
+    Osaekomi is shown by bending towards the athletes and pointing an arm at them.
+    """
+    TOKETA_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Toketa!",
+        "Gestures",
+        "Toketa! (Hold broken!): while bending his body towards the athletes, shall "
+        "raise one of his arms, with the fingers of the hand straight and forward and "
+        "the thumb up, to the front and quickly wave it from right to left two or "
+        "three times. He must check the timekeepers correctly stop the time.",
+    )
+    """
+    Toketa is shown by bending towards the athletes and waving a raised arm.
+    """
+    MATE_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Mate!",
+        "Gestures",
+        "Mate! (Wait!): shall raise one of his arms to shoulder height approximately "
+        "parallel to the tatami and display the flattened palm of his hand (fingers "
+        "up) to the timing and scoring technical officials.",
+    )
+    """
+    Mate is shown with one arm raised to shoulder height, the palm towards the
+    officials.
+    """
+    SONO_MAMA_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Sono-mama!",
+        "Gestures",
+        "Sono-mama! (Hold position!): shall bend forward and touch both athletes with "
+        "the palms of his hands.",
+    )
+    """
+    Sono-mama is shown by bending forward and touching both athletes.
+    """
+    YOSHI_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Yoshi!",
+        "Gestures",
+        "Yoshi! (Continue! or Resume!): shall firmly touch both athletes with the "
+        "palms of his hands and bring pressure on them.",
+    )
+    """
+    Yoshi is shown by pressing on both athletes with the palms.
+    """
+    STAND_UP_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Stand up",
+        "Gestures",
+        "Stand up (return to the contest start position): both arms extended towards "
+        "the judoka concerned, palms upwards parallel to the tatami, the referee will "
+        "move them two / three times from bottom to top with a movement of a few "
+        "centimetres. The referee must ensure that the judoka sees the gesture "
+        "clearly.",
+    )
+    """
+    The athletes are told to stand up with both arms extended, palms up, moved upwards.
+    """
+    CANCELLATION_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "To cancel expressed opinion",
+        "Gestures",
+        "To cancel expressed opinion: to indicate the cancellation of an expressed "
+        "opinion: shall repeat with one hand the same gesture while raising the other "
+        "hand above the head to the front and wave it from right to left two or three "
+        "times. There should be no announcement made when cancelling an expressed "
+        "opinion (score or penalty).",
+    )
+    """
+    An opinion is cancelled by repeating its gesture while waving the other hand above
+    the head.
+    """
+    NOT_VALID_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Not valid",
+        "Gestures",
+        "Not valid (throwing action without scoring for both athletes): raising one "
+        "hand above the head with the palm parallel to the head and wave it from right "
+        "to left two or three times. No announcements are to be made.",
+    )
+    """
+    A throw that scores for neither athlete is shown by waving one hand above the head.
+    """
+    KACHI_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Kachi",
+        "Gestures",
+        "Kachi: to indicate the winner, the referee and the athletes shall return to "
+        "their positions at start of the contest; the referee take one step forward, "
+        "first the left then the right, indicate the winner raising one hand, palm in, "
+        "above shoulder height towards the winner; then take one step back, first the "
+        "right then the left, to return to the contest start position.",
+    )
+    """
+    The winner is shown with one hand raised above shoulder height towards them.
+    """
+    CALLING_THE_DOCTOR_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "To call the doctor",
+        "Gestures",
+        "To call the doctor: shall face the medical table, wave an arm (palm upwards) "
+        "from the direction of medical table towards the injured athlete.",
+    )
+    """
+    The doctor is called by waving an arm from the medical table towards the injured
+    athlete.
+    """
+    PENALTY_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Shido or hansoku-make",
+        "Gestures",
+        "Shido or hansoku-make: shall point towards the athlete to be penalised with "
+        "the forefinger extended from a closed fist.",
+    )
+    """
+    A shido or hansoku-make is shown by pointing the forefinger at the athlete
+    penalised.
+    """
+    NON_COMBATIVITY_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Non-combativity",
+        "Gestures",
+        "Non-combativity: shall rotate, with a forward motion, the forearms at chest "
+        "height then point with the forefinger at the athlete to be penalised.",
+    )
+    """
+    Non-combativity is shown by rotating the forearms at chest height, then pointing at
+    the athlete.
+    """
+    FALSE_ATTACK_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "False attack",
+        "Gestures",
+        "False attack: shall extend both arms forward, with hands closed and then make "
+        "a downward action with both hands",
+    )
+    """
+    A false attack is shown with both closed hands extended forward, then moved down.
+    """
+    FIX_JUDOGI_GESTURE = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(4,)),
+        "Fix judogi",
+        "Gestures",
+        "Fix judogi: to direct the athlete(s) to re-adjust the judogi or hair: shall "
+        "cross left hand over right, palms facing inwards, at belt height or put his "
+        "hand, with little finger next to his hair, to show to athlete to fix his "
+        "hair.",
+    )
+    """
+    An athlete is told to fix the judogi with the hands crossed at belt height, or the
+    hair with a hand by the hair.
+    """
     DURATION_OF_THE_CONTEST = (
         RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
         ArticleNumber(levels=(6,)),

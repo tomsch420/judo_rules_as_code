@@ -85,6 +85,17 @@ def test_a_single_paragraph_article_is_cited_whole():
     assert (rule.article, rule.paragraph) == (ArticleNumber(levels=(16,)), None)
 
 
+def test_a_gesture_is_cited_by_the_lead_in_its_paragraph_opens_with():
+    """
+    Article 4 prints its gestures unnumbered, each paragraph opening with the
+    announcement or action it shows, which cites it; its opening paragraph is the first.
+    """
+    gestures = [rule for rule in RefereeingRule if rule.article.levels == (4,)]
+    opening, *described = gestures
+    assert opening.paragraph == "1"
+    assert all(rule.wording.startswith(rule.paragraph) for rule in described)
+
+
 # %% publications
 
 
