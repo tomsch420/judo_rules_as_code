@@ -732,6 +732,45 @@ class RefereeingRule(InternationalJudoFederationRule):
     """
     A second waza-ari in the contest makes ippon.
     """
+    OSAEKOMI_IS_ANNOUNCED_FOR_A_HELD_BACK = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(17,)),
+        "1",
+        "Osaekomi-waza",
+        "The referee shall announce “Osaekomi!” for applied Kodokan classified "
+        "osaekomi-waza techniques or variants when the athlete being held: • Is "
+        "controlled from the side, rear or on top by his opponent and • Has his full "
+        "back or complete upper back (scapular region) in contact with the tatami.",
+    )
+    """
+    Osaekomi is announced when the athlete held is controlled from the side, rear or on
+    top and has the back or upper back on the tatami.
+    """
+    HOLDER_FREE_OF_THE_OPPONENTS_LEGS = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(17,)),
+        "2",
+        "Osaekomi-waza",
+        "The athlete applying the osaekomi-waza or variants must not have his body or "
+        "his leg(s) controlled by his opponent’s legs either from above or from below "
+        "the leg.",
+    )
+    """
+    The athlete holding must not have the body or legs controlled by the opponent's
+    legs.
+    """
+    HOLDER_ON_AND_OVER_THE_OPPONENT = (
+        RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
+        ArticleNumber(levels=(17,)),
+        "4",
+        "Osaekomi-waza",
+        "The athlete applying the osaekomi-waza must have his body on and over the "
+        "opponent’s body covering it and holding the opponent down underneath his "
+        "body.",
+    )
+    """
+    The athlete holding covers the opponent with the body, holding them down underneath.
+    """
     OSAEKOMI_TIME_CONTINUES = (
         RulebookPublication.SPORT_AND_ORGANISATION_RULES_21_JANUARY_2026,
         ArticleNumber(levels=(17,)),

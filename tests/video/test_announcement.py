@@ -8,10 +8,7 @@ from __future__ import annotations
 import datetime
 
 from judo_rules_as_code.rulebook.rule import RefereeingRule
-from judo_rules_as_code.video.announcement import (
-    AnnouncementEstimator,
-    ContestObservation,
-)
+from judo_rules_as_code.video.announcement import AnnouncementEstimator
 from judo_rules_as_code.video.contest_people import ContestPeopleInFrame
 from judo_rules_as_code.video.detection import (
     BoundingBox,
@@ -19,6 +16,7 @@ from judo_rules_as_code.video.detection import (
     PersonRole,
 )
 from judo_rules_as_code.video.hand import HandPose, HandShape
+from judo_rules_as_code.video.observation import ContestObservation
 from judo_rules_as_code.video.pose import BodyKeypoint, BodyPose, Keypoint
 from judo_rules_as_code.video.referee_signal import (
     ArmPosture,

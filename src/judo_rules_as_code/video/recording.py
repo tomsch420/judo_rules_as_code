@@ -34,6 +34,40 @@ class VideoFrame:
     """
 
 
+@dataclass(frozen=True, kw_only=True)
+class VideoStretch:
+    """
+    A stretch of a video, from its first to its last frame.
+    """
+
+    start: datetime.timedelta
+    """
+    The video time of the first frame.
+    """
+
+    end: datetime.timedelta
+    """
+    The video time of the last frame.
+    """
+
+    @classmethod
+    def split_into_stretches(
+        cls, *, video_times: list[datetime.timedelta], greatest_gap: datetime.timedelta
+    ) -> list[VideoStretch]:
+        """
+        :param video_times: Moments in increasing order.
+        :param greatest_gap: The longest time between two moments of one stretch.
+        :return: The stretches the moments fall into, in order.
+        """
+        stretches: list[VideoStretch] = []
+        for video_time in video_times:
+            if stretches and video_time - stretches[-1].end <= greatest_gap:
+                stretches[-1] = cls(start=stretches[-1].start, end=video_time)
+                continue
+            stretches.append(cls(start=video_time, end=video_time))
+        return stretches
+
+
 # %% recording
 
 

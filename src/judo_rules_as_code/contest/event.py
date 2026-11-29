@@ -75,6 +75,26 @@ class TechnicalScore(StrEnum):
             TechnicalScore.YUKO: RefereeingParameter.OSAEKOMI_TIME_FOR_YUKO,
         }[self]
 
+    @classmethod
+    def earned_by_osaekomi_time(
+        cls, *, osaekomi_time: datetime.timedelta, day: datetime.date
+    ) -> TechnicalScore | None:
+        """
+        :param osaekomi_time: How long a hold lasted.
+        :param day: The day of the contest.
+        :return: The highest score whose least osaekomi time in force on the day the
+            hold reached, ``None`` when it reached none.
+        """
+        return next(
+            (
+                technical_score
+                for technical_score in cls
+                if technical_score.least_osaekomi_time.value.value_on(day=day).value
+                <= osaekomi_time
+            ),
+            None,
+        )
+
 
 # %% phases
 
@@ -580,19 +600,8 @@ class HoldScore(Score):
         osaekomi_time = timeline.osaekomi_time(
             osaekomi=self.osaekomi, moment=self.announced_at
         )
-        least_times = {
-            technical_score: technical_score.least_osaekomi_time.value.value_on(
-                day=timeline.contest_date
-            )
-            for technical_score in TechnicalScore
-        }
-        earned = next(
-            (
-                technical_score
-                for technical_score, least_time in least_times.items()
-                if least_time.value <= osaekomi_time.duration
-            ),
-            None,
+        earned = TechnicalScore.earned_by_osaekomi_time(
+            osaekomi_time=osaekomi_time.duration, day=timeline.contest_date
         )
         if earned is not self.technical_score:
             raise HoldScoreDisagreesWithOsaekomiTime(
@@ -618,7 +627,7 @@ class HoldScore(Score):
         )
         return [
             evaluation,
-            least_times[earned].rule,
+            earned.least_osaekomi_time.value.value_on(day=timeline.contest_date).rule,
             *osaekomi_time.rules,
             *extending_rules,
             *golden_score_rules,

@@ -1,5 +1,5 @@
 """
-A still of a real contest.
+A still of a real contest, and a contest date the rule engine has rules for.
 """
 
 from __future__ import annotations
@@ -31,3 +31,14 @@ def contest_still() -> VideoFrame:
         video_time=datetime.timedelta(minutes=3, seconds=25),
         image=cv2.imread(str(path)),
     )
+
+
+# %% contest date
+
+
+@pytest.fixture
+def contest_date() -> datetime.date:
+    """
+    A day the refereeing rules of the version of 21 January 2026 apply on.
+    """
+    return datetime.date(2026, 2, 7)
