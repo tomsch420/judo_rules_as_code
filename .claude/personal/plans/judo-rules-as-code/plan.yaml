@@ -44,8 +44,10 @@ items:
   title: Shido, hansoku-make and their consequences, with declared priority
   branch: penalties-and-hansoku-make
   track: contest-rules
+  pull_request_number: 7
+  session: https://claude.ai/code/session_01LzY41MVVxc5qKxniXFwn25
   depends_on: []
-  status: not started
+  status: in progress
   notes: 'Shido count to hansoku-make per edition; direct hansoku-make as an exception with
     priority over the count (Catala style), and whether it bars the athlete from the rest
     of the tournament (spirit of judo) or only the contest. Prohibited acts as an enum, each
