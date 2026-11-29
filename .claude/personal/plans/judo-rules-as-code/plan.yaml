@@ -36,6 +36,9 @@ tracks:
 - id: contest-video
   name: Contest events from video
   wave: contest
+- id: refereeing-from-video
+  name: Refereeing from video
+  wave: contest
 - id: organisation
   name: Sport and organisation
   wave: tournament
@@ -191,16 +194,46 @@ items:
     carry the overlay. Gives no prohibited act for a shido.
 
     '
-- id: events-from-referee-gestures
-  title: Detect referee events from the referee's gestures
-  branch: events-from-referee-gestures
-  track: contest-video
+
+- id: osaekomi-from-video
+  title: Announce osaekomi and toketa from the athletes' poses
+  branch: osaekomi-from-video
+  track: refereeing-from-video
   depends_on:
-  - events-from-the-scoreboard-overlay
+  - contest-video-recordings
   status: not started
-  notes: 'The hardest detector: pose estimation of the referee, mapping the Article 4 gestures
-    to events, trained on checked output of the overlay detector. Covers what the overlay
-    lacks: the act behind a shido, and cancellations, whose gesture waits on the paragraph
-    of Article 4 that cites it.
+  notes: 'The system referees holds itself: from both athletes'' body keypoints, Osaekomi when
+    one lies on the back held from above, Toketa when the hold breaks, as Article 17 words
+    it; the rule engine scores the hold by its time. Calls are compared with the human referee
+    read from the same video, never trained on it alone. Estimates name their rule and confidence.
+
+    '
+
+- id: throw-scores-from-video
+  title: Score throws by how the thrown athlete lands
+  branch: throw-scores-from-video
+  track: refereeing-from-video
+  depends_on:
+  - contest-video-recordings
+  status: not started
+  notes: 'A throw detected as a fast fall of one athlete; its landing (back, side, buttocks)
+    read from the keypoints and matched to ippon, waza-ari or yuko as Articles 14 and 15 word
+    them. Force, speed and control are estimates with a confidence. Compared with the human
+    referee read from the video.
+
+    '
+
+- id: penalties-from-video
+  title: Call stepping out and the other penalties of Article 18 that the poses show
+  branch: penalties-from-video
+  track: refereeing-from-video
+  depends_on:
+  - contest-video-recordings
+  status: not started
+  notes: 'First stepping out: the contest area found by its colour against the safety area,
+    the athletes'' feet from their keypoints; Mate when both leave it, and the shido for going
+    outside without an attack (Article 18.1.1 point 5). Then the acts visible in the poses, such
+    as a negative bent-over posture and the absence of attacks over time; grips and intent last.
+    Compared with the human referee read from the video.
 
     '

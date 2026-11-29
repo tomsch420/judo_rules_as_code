@@ -10,4 +10,6 @@ contest-video-recordings	judo-rules-as-code
 public-contest-videos	judo-rules-as-code
 events-from-a-vision-language-model	judo-rules-as-code
 events-from-the-scoreboard-overlay	judo-rules-as-code
-events-from-referee-gestures	judo-rules-as-code
+osaekomi-from-video	judo-rules-as-code
+throw-scores-from-video	judo-rules-as-code
+penalties-from-video	judo-rules-as-code
