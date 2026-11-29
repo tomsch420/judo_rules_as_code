@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from judo_rules_as_code.video.pose import BodyKeypoint, BodyPose
+from judo_rules_as_code.video.recording import VideoStretch
 
 # %% arms
 
@@ -274,23 +275,18 @@ class RefereeSignalDetector:
             for referee_pose in poses
             if referee_pose.pose is not None
         ]
-        signals = []
-        for raised in (
-            ArmPosture.RAISED_ABOVE_HEAD,
-            ArmPosture.RAISED_TO_SHOULDER_HEIGHT,
-        ):
-            times = [
-                video_time for video_time, posture in postures if posture == raised
-            ]
-            runs: list[list[datetime.timedelta]] = []
-            for video_time in times:
-                if runs and video_time - runs[-1][-1] <= self.greatest_gap:
-                    runs[-1].append(video_time)
-                    continue
-                runs.append([video_time])
-            signals.extend(
-                RefereeSignal(arm=arm, posture=raised, start=run[0], end=run[-1])
-                for run in runs
-                if run[-1] - run[0] >= self.least_duration
+        signals = [
+            RefereeSignal(arm=arm, posture=raised, start=stretch.start, end=stretch.end)
+            for raised in (
+                ArmPosture.RAISED_ABOVE_HEAD,
+                ArmPosture.RAISED_TO_SHOULDER_HEIGHT,
             )
+            for stretch in VideoStretch.split_into_stretches(
+                video_times=[
+                    video_time for video_time, posture in postures if posture == raised
+                ],
+                greatest_gap=self.greatest_gap,
+            )
+            if stretch.end - stretch.start >= self.least_duration
+        ]
         return sorted(signals, key=lambda signal: signal.start)

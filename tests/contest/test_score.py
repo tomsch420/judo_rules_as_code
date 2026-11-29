@@ -126,6 +126,46 @@ def test_a_hold_scores_for_the_holding_athlete(
         )
 
 
+@pytest.mark.parametrize(
+    "technical_score",
+    [TechnicalScore.IPPON, TechnicalScore.WAZA_ARI, TechnicalScore.YUKO],
+)
+def test_a_hold_earns_the_highest_score_whose_osaekomi_time_it_reaches(
+    technical_score: TechnicalScore, contest_date: datetime.date
+):
+    """
+    A hold lasting exactly a score's least osaekomi time on the contest date earns that
+    score.
+    """
+    least_time = technical_score.least_osaekomi_time.value.value_on(
+        day=contest_date
+    ).value
+    assert (
+        TechnicalScore.earned_by_osaekomi_time(
+            osaekomi_time=least_time, day=contest_date
+        )
+        == technical_score
+    )
+
+
+def test_a_hold_shorter_than_every_osaekomi_time_earns_nothing(
+    contest_date: datetime.date,
+):
+    """
+    A hold shorter than the least osaekomi time of yuko earns no score.
+    """
+    yuko_time = TechnicalScore.YUKO.least_osaekomi_time.value.value_on(
+        day=contest_date
+    ).value
+    assert (
+        TechnicalScore.earned_by_osaekomi_time(
+            osaekomi_time=yuko_time - datetime.timedelta(milliseconds=1),
+            day=contest_date,
+        )
+        is None
+    )
+
+
 # %% chokes and armlocks
 
 
