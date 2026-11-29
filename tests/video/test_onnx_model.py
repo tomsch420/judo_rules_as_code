@@ -9,6 +9,7 @@ import os
 from enum import StrEnum
 from pathlib import Path
 
+import onnxruntime
 import pytest
 
 from judo_rules_as_code.video.detection import PersonDetector, PersonRole
@@ -51,6 +52,20 @@ def test_the_export_classes_are_the_person_roles(onnx_model: OnnxDetectionModel)
     order the roles are declared.
     """
     assert onnx_model.roles() == list(PersonRole)
+
+
+def test_the_model_runs_on_the_first_preferred_provider_available(
+    onnx_model: OnnxDetectionModel,
+):
+    """
+    The model runs on the first of its preferred execution providers this machine
+    offers, the graphics card where onnxruntime reaches one.
+    """
+    available = onnxruntime.get_available_providers()
+    first_available = next(
+        provider for provider in onnx_model.execution_providers if provider in available
+    )
+    assert onnx_model.session.get_providers()[0] == first_available
 
 
 def test_the_referee_and_both_athletes_are_found_in_a_contest_still(

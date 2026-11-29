@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import ast
 from dataclasses import dataclass, field
+from enum import StrEnum
 from pathlib import Path
 
 import numpy
@@ -13,19 +14,45 @@ import onnxruntime
 
 from judo_rules_as_code.video.detection import DetectionModel
 
+# %% execution providers
+
+
+class ExecutionProvider(StrEnum):
+    """
+    The hardware onnxruntime runs a model on, valued as onnxruntime names it.
+    """
+
+    CUDA = "CUDAExecutionProvider"
+    """
+    An NVIDIA graphics card, through CUDA.
+    """
+
+    CPU = "CPUExecutionProvider"
+    """
+    The processor.
+    """
+
+
 # %% model
 
 
 @dataclass(kw_only=True)
 class OnnxDetectionModel(DetectionModel):
     """
-    A detection model in an ONNX file exported by Ultralytics, run on the fastest
-    execution provider onnxruntime offers on this machine.
+    A detection model in an ONNX file exported by Ultralytics.
     """
 
     path: Path
     """
     The ONNX file.
+    """
+
+    execution_providers: list[ExecutionProvider] = field(
+        default_factory=lambda: [ExecutionProvider.CUDA, ExecutionProvider.CPU]
+    )
+    """
+    The hardware to run on, the most preferred first; the model runs on the first this
+    machine's onnxruntime offers.
     """
 
     session: onnxruntime.InferenceSession = field(init=False, repr=False)
@@ -34,8 +61,15 @@ class OnnxDetectionModel(DetectionModel):
     """
 
     def __post_init__(self) -> None:
+        onnxruntime.preload_dlls()
+        available = onnxruntime.get_available_providers()
         self.session = onnxruntime.InferenceSession(
-            str(self.path), providers=onnxruntime.get_available_providers()
+            str(self.path),
+            providers=[
+                provider
+                for provider in self.execution_providers
+                if provider in available
+            ],
         )
 
     @property
