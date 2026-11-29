@@ -20,6 +20,7 @@ from judo_rules_as_code.contest.exceptions import (
     AthleteNotInContest,
     CompetitorsLookAlike,
 )
+from judo_rules_as_code.rulebook.age_category import AgeCategory
 from judo_rules_as_code.contest.timeline import ContestTimeline
 
 # %% age
@@ -41,6 +42,7 @@ def test_the_age_counts_completed_years(white_competitor: Competitor):
 
 def test_competitors_in_white_judogi_are_told_apart_by_their_belts(
     contest_date: datetime.date,
+    age_category: AgeCategory,
     white_competitor: Competitor,
     blue_competitor: Competitor,
 ):
@@ -62,6 +64,7 @@ def test_competitors_in_white_judogi_are_told_apart_by_their_belts(
 
     timeline = ContestTimeline(
         contest_date=contest_date,
+        age_category=age_category,
         first_called=with_white_belt,
         second_called=with_red_belt,
         events=[Hajime(announced_at=datetime.timedelta(seconds=0)), shido],
@@ -72,6 +75,7 @@ def test_competitors_in_white_judogi_are_told_apart_by_their_belts(
 
 def test_competitors_in_the_same_colours_are_refused(
     contest_date: datetime.date,
+    age_category: AgeCategory,
     white_competitor: Competitor,
     blue_competitor: Competitor,
 ):
@@ -82,6 +86,7 @@ def test_competitors_in_the_same_colours_are_refused(
     with pytest.raises(CompetitorsLookAlike):
         ContestTimeline(
             contest_date=contest_date,
+            age_category=age_category,
             first_called=white_competitor,
             second_called=dataclasses.replace(
                 blue_competitor, judogi_colour=JudogiColour.WHITE
@@ -92,6 +97,7 @@ def test_competitors_in_the_same_colours_are_refused(
 
 def test_an_athlete_outside_the_contest_is_refused(
     contest_date: datetime.date,
+    age_category: AgeCategory,
     white_competitor: Competitor,
     blue_competitor: Competitor,
 ):
@@ -103,6 +109,7 @@ def test_an_athlete_outside_the_contest_is_refused(
     with pytest.raises(AthleteNotInContest):
         ContestTimeline(
             contest_date=contest_date,
+            age_category=age_category,
             first_called=white_competitor,
             second_called=blue_competitor,
             events=[

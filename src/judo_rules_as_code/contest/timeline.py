@@ -8,7 +8,7 @@ from __future__ import annotations
 import datetime
 from abc import ABC, abstractmethod
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from krrood.entity_query_language.factories import (
     add,
@@ -50,8 +50,11 @@ from judo_rules_as_code.contest.exceptions import (
     OsaekomiNotYetAnnounced,
     PenaltyCancellationRuleIsUnsettled,
     ScoreCancellationRuleIsUnsettled,
+    SimultaneousDecisions,
 )
-from judo_rules_as_code.rulebook.dated_parameter import CountValue
+from judo_rules_as_code.contest.outcome import ContestOutcome
+from judo_rules_as_code.rulebook.age_category import AgeCategory
+from judo_rules_as_code.rulebook.dated_parameter import CountValue, DurationValue
 from judo_rules_as_code.rulebook.prohibited_act import CompetitionContinuation
 from judo_rules_as_code.rulebook.refereeing_parameter import RefereeingParameter
 from judo_rules_as_code.rulebook.rule import RefereeingRule
@@ -173,6 +176,16 @@ class ScoreTally:
         return DecidedCount(
             count=len(counted), rules=list(dict.fromkeys(rules + counting_rules))
         )
+
+    def counts_by_technical_score(self) -> list[int]:
+        """
+        :return: The number of standing scores of each technical score, from the
+            highest score to the lowest.
+        """
+        return [
+            len(self.matching_scores(technical_score=technical_score))
+            for technical_score in TechnicalScore
+        ]
 
     def ippon(self) -> DecidedIppon | None:
         """
@@ -435,6 +448,11 @@ class ContestTimeline:
     The day of the contest, on which the rules in force are read.
     """
 
+    age_category: AgeCategory
+    """
+    The age category of the competition, which decides how long regular time lasts.
+    """
+
     events: list[RefereeEvent]
     """
     The announcements in the order they were made, corrections included.
@@ -534,6 +552,101 @@ class ContestTimeline:
             )
         duration += moment - running_since
         return DecidedDuration(duration=duration, rules=rules)
+
+    def regular_time(self) -> DurationValue:
+        """
+        :return: The contest time of regular time in force for the age category on the
+            contest date, with the rule that sets it.
+        """
+        return self.age_category.contest_duration.value.value_on(day=self.contest_date)
+
+    def regular_time_expiry(self) -> datetime.timedelta | None:
+        """
+        :return: The real time at which the contest time reaches regular time, should
+            the contest run on after its last announcement; ``None`` when the
+            announcements stop it for good before.
+        """
+        if not self.events:
+            return None
+        regular_time = self.regular_time().value
+        for change in self.phase_changes(moment=self.events[-1].announced_at):
+            if change.phase_after is not ContestPhase.RUNNING:
+                continue
+            start = change.announcement.announced_at
+            expiry = start + regular_time - self.contest_time(moment=start).duration
+            if expiry < start:
+                continue
+            if self.contest_time(moment=expiry).duration == regular_time:
+                return expiry
+        return None
+
+    def golden_score_start(
+        self, *, moment: datetime.timedelta
+    ) -> ClockAnnouncement | None:
+        """
+        :param moment: The real time asked for.
+        :return: The Hajime that started golden score by the moment, ``None`` while the
+            contest is in regular time.
+        """
+        return next(
+            (
+                change.announcement
+                for change in self.phase_changes(moment=moment)
+                if change.phase_before is ContestPhase.FINISHED
+            ),
+            None,
+        )
+
+    def opponent(self, *, athlete: Athlete) -> Athlete:
+        """
+        :param athlete: One of the contest's athletes.
+        :return: The athlete competing against them.
+        """
+        if athlete == self.first_called.athlete:
+            return self.second_called.athlete
+        return self.first_called.athlete
+
+    def outcome(self, *, moment: datetime.timedelta) -> ContestOutcome | None:
+        """
+        :param moment: The real time asked for.
+        :return: The outcome the first deciding announcement by the moment gave the
+            contest, naming golden score's rules when it was decided there; ``None``
+            while the contest is undecided.
+        :raises SimultaneousDecisions: When a score, penalty or withdrawal at the same
+            moment would decide the contest as well.
+        """
+        announced = [event for event in self.events if event.announced_at <= moment]
+        for index, event in enumerate(announced):
+            outcome = event.decided_outcome(timeline=self)
+            if outcome is None:
+                continue
+            rival = next(
+                (
+                    other
+                    for other in announced[index + 1 :]
+                    if other.announced_at == event.announced_at
+                    and not isinstance(other, ClockAnnouncement)
+                    and other.decided_outcome(timeline=self) is not None
+                ),
+                None,
+            )
+            if rival is not None:
+                raise SimultaneousDecisions(first=event, second=rival)
+            if self.golden_score_start(moment=outcome.decided_at) is None:
+                return outcome
+            return replace(
+                outcome,
+                rules=list(
+                    dict.fromkeys(
+                        outcome.rules
+                        + [
+                            RefereeingRule.GOLDEN_SCORE_AFTER_EQUAL_SCORES,
+                            RefereeingRule.GOLDEN_SCORE_PERIOD,
+                        ]
+                    )
+                ),
+            )
+        return None
 
     def osaekomi_time(
         self, *, osaekomi: Osaekomi, moment: datetime.timedelta

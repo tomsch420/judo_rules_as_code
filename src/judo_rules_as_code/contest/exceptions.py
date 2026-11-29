@@ -23,7 +23,10 @@ if TYPE_CHECKING:
         Osaekomi,
         RefereeEvent,
         Shido,
+        SoreMade,
+        Withdrawal,
     )
+    from judo_rules_as_code.rulebook.withdrawal_reason import ContestStart
 
 # %% order of announcements
 
@@ -406,4 +409,102 @@ class DirectHansokuMakeGivenTwice(DataclassException):
         return (
             "Cancel all but one, or settle with a referee which one decides the "
             "athlete's continuation in the competition."
+        )
+
+
+# %% contest outcome
+
+
+@dataclass(kw_only=True)
+class ImpossibleWithdrawalReason(DataclassException):
+    """
+    A withdrawal for a reason that cannot arise before, or after, the contest started.
+    """
+
+    withdrawal: Withdrawal
+    """
+    The withdrawal announced.
+    """
+
+    contest_start: ContestStart
+    """
+    Whether the contest had started when it was announced.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.withdrawal.reason.name.lower()} at "
+            f"{self.withdrawal.announced_at} cannot happen when the contest has "
+            f"{self.contest_start.name.lower().replace('_', ' ')}."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Check the reason against the contest's record, or a Hajime missing or "
+            "misplaced before the withdrawal."
+        )
+
+
+@dataclass(kw_only=True)
+class RegularTimeEndedEarly(DataclassException):
+    """
+    A Sore-made ending regular time before its contest time is up, with nothing in the
+    timeline deciding the contest earlier.
+    """
+
+    sore_made: SoreMade
+    """
+    The Sore-made announced.
+    """
+
+    contest_time: datetime.timedelta
+    """
+    The time the contest had run by the Sore-made.
+    """
+
+    regular_time: datetime.timedelta
+    """
+    The duration of regular time in force for the contest.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"Sore-made at {self.sore_made.announced_at} ends regular time after "
+            f"{self.contest_time} of {self.regular_time}, and nothing before it "
+            f"decides the contest."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Check the timeline against the contest's record for a missing score, "
+            "penalty or withdrawal, or a misplaced Mate or Hajime."
+        )
+
+
+@dataclass(kw_only=True)
+class SimultaneousDecisions(DataclassException):
+    """
+    Two announcements at one moment that would each decide the contest.
+    """
+
+    first: RefereeEvent
+    """
+    The announcement given first.
+    """
+
+    second: RefereeEvent
+    """
+    The announcement given at the same moment after it.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{type(self.first).__name__} and {type(self.second).__name__} at "
+            f"{self.first.announced_at} each decide the contest."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Simultaneous decisions are not derived yet; check the record for which "
+            "announcement came first."
         )

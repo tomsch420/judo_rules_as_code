@@ -19,8 +19,11 @@ from judo_rules_as_code.contest.exceptions import (
     ContinuationAfterSlightInfringementIsUnsettled,
     HoldScoreDisagreesWithOsaekomiTime,
     HoldScoreForTheHeldAthlete,
+    ImpossibleWithdrawalReason,
+    RegularTimeEndedEarly,
     ShidoForGraveInfringement,
 )
+from judo_rules_as_code.contest.outcome import ContestOutcome
 from judo_rules_as_code.rulebook.prohibited_act import (
     CompetitionContinuation,
     PenaltyGroup,
@@ -28,6 +31,11 @@ from judo_rules_as_code.rulebook.prohibited_act import (
 )
 from judo_rules_as_code.rulebook.refereeing_parameter import RefereeingParameter
 from judo_rules_as_code.rulebook.rule import RefereeingRule
+from judo_rules_as_code.rulebook.winning_method import WinningMethod
+from judo_rules_as_code.rulebook.withdrawal_reason import (
+    ContestStart,
+    WithdrawalReason,
+)
 
 if TYPE_CHECKING:
     from judo_rules_as_code.contest.timeline import ContestTimeline
@@ -125,6 +133,14 @@ class RefereeEvent(ABC):
             the contest as a whole.
         """
         return frozenset()
+
+    def decided_outcome(self, *, timeline: ContestTimeline) -> ContestOutcome | None:
+        """
+        :param timeline: The contest the announcement is made in, undecided before it.
+        :return: The outcome the announcement decides the contest with, ``None`` when
+            it does not decide it.
+        """
+        return None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -277,6 +293,54 @@ class SoreMade(ClockAnnouncement):
         """
         return RefereeingRule.END_OF_THE_CONTEST
 
+    def decided_outcome(self, *, timeline: ContestTimeline) -> ContestOutcome | None:
+        """
+        Sore-made at the end of regular time gives the contest to the athlete with the
+        higher technical scores, more waza-ari first, then more yuko; equal scores
+        leave it to golden score, as :meth:`RefereeEvent.decided_outcome` asks.
+
+        :raises RegularTimeEndedEarly: When regular time is not yet up.
+        """
+        if timeline.golden_score_start(moment=self.announced_at) is not None:
+            return None
+        regular_time = timeline.regular_time()
+        contest_time = timeline.contest_time(moment=self.announced_at).duration
+        if contest_time < regular_time.value:
+            raise RegularTimeEndedEarly(
+                sore_made=self,
+                contest_time=contest_time,
+                regular_time=regular_time.value,
+            )
+        winner, loser = sorted(
+            (
+                timeline.score_tally(
+                    athlete=competitor.athlete, moment=self.announced_at
+                )
+                for competitor in (timeline.first_called, timeline.second_called)
+            ),
+            key=lambda tally: tally.counts_by_technical_score(),
+            reverse=True,
+        )
+        if winner.counts_by_technical_score() == loser.counts_by_technical_score():
+            return None
+        yuko_stand = any(
+            tally.matching_scores(technical_score=TechnicalScore.YUKO)
+            for tally in (winner, loser)
+        )
+        rules = [rule for decided in winner.decided_scores for rule in decided.rules]
+        rules += [RefereeingRule.YUKO_SCORES_ARE_COUNTED] if yuko_stand else []
+        rules += [
+            RefereeingRule.END_OF_THE_CONTEST,
+            RefereeingRule.SORE_MADE_AT_THE_END_OF_REGULAR_TIME,
+            regular_time.rule,
+        ]
+        return ContestOutcome(
+            winner=winner.athlete,
+            winning_method=WinningMethod.TECHNICAL_SCORES_IN_REGULAR_TIME,
+            decided_at=self.announced_at,
+            rules=list(dict.fromkeys(rules)),
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class Osaekomi(RefereeEvent):
@@ -328,6 +392,61 @@ class MedicalCall(RefereeEvent):
         return frozenset({self.athlete})
 
 
+@dataclass(frozen=True, kw_only=True)
+class Withdrawal(RefereeEvent):
+    """
+    The referee's decision that an athlete loses the contest without it being decided
+    on the tatami, because they do not appear, withdraw or cannot continue.
+    """
+
+    athlete: Athlete
+    """
+    The athlete who loses.
+    """
+
+    reason: WithdrawalReason
+    """
+    Why the athlete loses.
+    """
+
+    def named_athletes(self) -> frozenset[Athlete]:
+        """
+        The athlete :attr:`athlete`, as :meth:`RefereeEvent.named_athletes` asks.
+        """
+        return frozenset({self.athlete})
+
+    def decided_outcome(self, *, timeline: ContestTimeline) -> ContestOutcome | None:
+        """
+        The opponent wins by fusen-gachi before the first Hajime and by kiken-gachi
+        after it, as :meth:`RefereeEvent.decided_outcome` asks.
+
+        :raises ImpossibleWithdrawalReason: When the reason cannot arise at that point.
+        """
+        started = any(
+            isinstance(change.announcement, Hajime)
+            for change in timeline.phase_changes(moment=self.announced_at)
+        )
+        contest_start = (
+            ContestStart.ALREADY_STARTED if started else ContestStart.NOT_YET_STARTED
+        )
+        if contest_start not in self.reason.possible_at:
+            raise ImpossibleWithdrawalReason(
+                withdrawal=self, contest_start=contest_start
+            )
+        winning_method = contest_start.winning_method
+        ending_rules = (
+            [RefereeingRule.SORE_MADE_AT_KIKEN_GACHI]
+            if winning_method is WinningMethod.KIKEN_GACHI
+            else []
+        )
+        return ContestOutcome(
+            winner=timeline.opponent(athlete=self.athlete),
+            winning_method=winning_method,
+            decided_at=self.announced_at,
+            rules=[self.reason.rule, *ending_rules],
+        )
+
+
 # %% expressed opinions
 
 
@@ -376,6 +495,43 @@ class Score(ExpressedOpinion, ABC):
             return None
         return RefereeingRule.OSAEKOMI_TIME_CONTINUES
 
+    def decided_outcome(self, *, timeline: ContestTimeline) -> ContestOutcome | None:
+        """
+        Any score in golden score decides the contest, a score in regular time only
+        when it makes ippon, as :meth:`RefereeEvent.decided_outcome` asks.
+        """
+        if timeline.golden_score_start(moment=self.announced_at) is not None:
+            return ContestOutcome(
+                winner=self.athlete,
+                winning_method=WinningMethod.TECHNICAL_SCORE_IN_GOLDEN_SCORE,
+                decided_at=self.announced_at,
+                rules=list(
+                    dict.fromkeys(
+                        self.awarding_rules(timeline=timeline)
+                        + [RefereeingRule.SORE_MADE_AT_A_SCORE_IN_GOLDEN_SCORE]
+                    )
+                ),
+            )
+        ippon = timeline.score_tally(
+            athlete=self.athlete, moment=self.announced_at
+        ).ippon()
+        if ippon is None or ippon.scores[-1] != self:
+            return None
+        return ContestOutcome(
+            winner=self.athlete,
+            winning_method=WinningMethod.IPPON,
+            decided_at=self.announced_at,
+            rules=list(
+                dict.fromkeys(
+                    ippon.rules
+                    + [
+                        RefereeingRule.SORE_MADE_AT_IPPON,
+                        RefereeingRule.WINNER_BY_IPPON,
+                    ]
+                )
+            ),
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class ThrowScore(Score):
@@ -415,7 +571,8 @@ class HoldScore(Score):
     def awarding_rules(self, *, timeline: ContestTimeline) -> list[RefereeingRule]:
         """
         Names the osaekomi time in force on the contest date and the rule bounding the
-        hold as well, as :meth:`Score.awarding_rules` asks.
+        hold as well, and the rule of a hold running when regular time is up or started
+        in golden score, as :meth:`Score.awarding_rules` asks.
 
         :raises HoldScoreDisagreesWithOsaekomiTime: When the osaekomi time by the
             score's announcement earns another score or none.
@@ -446,7 +603,26 @@ class HoldScore(Score):
             TechnicalScore.WAZA_ARI: RefereeingRule.WAZA_ARI_FOR_A_HOLD,
             TechnicalScore.YUKO: RefereeingRule.YUKO_FOR_A_HOLD,
         }[earned]
-        return [evaluation, least_times[earned].rule, *osaekomi_time.rules]
+        expiry = timeline.regular_time_expiry()
+        extending_rules = (
+            [RefereeingRule.OSAEKOMI_EXTENDS_REGULAR_TIME]
+            if expiry is not None
+            and self.osaekomi.announced_at < expiry <= self.announced_at
+            else []
+        )
+        golden_score_rules = (
+            [RefereeingRule.YUKO_FOR_OSAEKOMI_IN_GOLDEN_SCORE]
+            if timeline.golden_score_start(moment=self.osaekomi.announced_at)
+            is not None
+            else []
+        )
+        return [
+            evaluation,
+            least_times[earned].rule,
+            *osaekomi_time.rules,
+            *extending_rules,
+            *golden_score_rules,
+        ]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -492,6 +668,27 @@ class Penalty(ExpressedOpinion, ABC):
         """
         :return: The rules that penalise the act, each named once.
         """
+
+    def decided_outcome(self, *, timeline: ContestTimeline) -> ContestOutcome | None:
+        """
+        A penalty that makes hansoku-make gives the contest to the opponent, as
+        :meth:`RefereeEvent.decided_outcome` asks.
+        """
+        hansoku_make = timeline.penalty_tally(
+            athlete=self.athlete, moment=self.announced_at
+        ).hansoku_make()
+        if hansoku_make is None or hansoku_make.penalties()[-1] != self:
+            return None
+        return ContestOutcome(
+            winner=timeline.opponent(athlete=self.athlete),
+            winning_method=WinningMethod.HANSOKU_MAKE,
+            decided_at=self.announced_at,
+            rules=list(
+                dict.fromkeys(
+                    hansoku_make.rules() + [RefereeingRule.SORE_MADE_AT_HANSOKU_MAKE]
+                )
+            ),
+        )
 
 
 @dataclass(frozen=True, kw_only=True)

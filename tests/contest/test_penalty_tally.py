@@ -17,6 +17,7 @@ from judo_rules_as_code.contest.exceptions import (
     PenaltyCancellationRuleIsUnsettled,
     ShidoForGraveInfringement,
 )
+from judo_rules_as_code.rulebook.age_category import AgeCategory
 from judo_rules_as_code.contest.timeline import (
     ContestTimeline,
     DirectHansokuMake,
@@ -230,6 +231,7 @@ def test_two_direct_hansoku_make_are_refused(
     """
     timeline = ContestTimeline(
         contest_date=kawazu_gake_after_a_shido.contest_date,
+        age_category=kawazu_gake_after_a_shido.age_category,
         first_called=kawazu_gake_after_a_shido.first_called,
         second_called=kawazu_gake_after_a_shido.second_called,
         events=[
@@ -250,6 +252,7 @@ def test_two_direct_hansoku_make_are_refused(
 
 def test_a_tally_across_a_cancelled_shido_is_unsettled(
     contest_date: datetime.date,
+    age_category: AgeCategory,
     white_competitor: Competitor,
     blue_competitor: Competitor,
 ):
@@ -262,6 +265,7 @@ def test_a_tally_across_a_cancelled_shido_is_unsettled(
     )
     timeline = ContestTimeline(
         contest_date=contest_date,
+        age_category=age_category,
         first_called=white_competitor,
         second_called=blue_competitor,
         events=[
