@@ -33,6 +33,9 @@ tracks:
 - id: explanation
   name: Explanation and evaluation
   wave: contest
+- id: contest-video
+  name: Contest events from video
+  wave: contest
 - id: organisation
   name: Sport and organisation
   wave: tournament
@@ -40,26 +43,11 @@ tracks:
   name: Ranking and qualification
   wave: tournament
 items:
-- id: penalties-and-hansoku-make
-  title: Shido, hansoku-make and their consequences, with declared priority
-  branch: penalties-and-hansoku-make
-  track: contest-rules
-  pull_request_number: 7
-  session: https://claude.ai/code/session_01LzY41MVVxc5qKxniXFwn25
-  depends_on: []
-  status: in progress
-  notes: 'Shido count to hansoku-make per edition; direct hansoku-make as an exception with
-    priority over the count (Catala style), and whether it bars the athlete from the rest
-    of the tournament (spirit of judo) or only the contest. Prohibited acts as an enum, each
-    with its article and penalty.
-
-    '
 - id: contest-time-and-golden-score
   title: Regular time, golden score and the winner of a contest
   branch: contest-time-and-golden-score
   track: contest-rules
-  depends_on:
-  - penalties-and-hansoku-make
+  depends_on: []
   status: not started
   notes: 'Contest duration per category and edition; end at ippon, hansoku-make or time; golden
     score and what decides it; withdrawal, injury (kiken-gachi, fusen-gachi). The ContestOutcome
@@ -70,8 +58,7 @@ items:
   title: Verbalize each rule from its EQL, exceptions included
   branch: rule-verbalization
   track: explanation
-  depends_on:
-  - penalties-and-hansoku-make
+  depends_on: []
   status: not started
   notes: 'krrood verbalization renders each rule as "If ..., then ..., unless ...", naming
     its IJF article, so a referee can check it against the rulebook. Settle in kickoff what
@@ -161,5 +148,68 @@ items:
   notes: 'The qualification system of the cycle: direct places by ranking, continental quotas,
     one athlete per nation per category, host and universality places. The qualified list
     on the cut-off date is derived, each place naming its rule.
+
+    '
+- id: contest-video-recordings
+  title: A contest video as input, from the owner's own recordings
+  branch: contest-video-recordings
+  track: contest-video
+  depends_on: []
+  status: not started
+  notes: 'A video reference (local file, contest date, competitors), frame reading, and the
+    detected event: the referee event, its video time and the detector''s confidence. A detected
+    timeline is an ordinary ContestTimeline. An evaluation gives precision and recall per
+    event type against a timeline a person checked. Video is never committed; a short recording
+    the owner licenses may serve as a test fixture. Ask before adding the frame-reading library.
+
+    '
+- id: public-contest-videos
+  title: Contest videos the International Judo Federation publishes
+  branch: public-contest-videos
+  track: contest-video
+  depends_on:
+  - contest-video-recordings
+  status: blocked
+  notes: 'Published contest videos referenced by URL and downloaded locally, never committed,
+    with a README naming the source.
+
+    '
+  blockers:
+  - The terms of use of the published videos must allow downloading and analysing them.
+- id: events-from-a-vision-language-model
+  title: Detect referee events with a vision language model
+  branch: events-from-a-vision-language-model
+  track: contest-video
+  depends_on:
+  - contest-video-recordings
+  status: not started
+  notes: 'The easiest detector: a multimodal model annotates sampled frames into referee events.
+    Live calls are skipped in CI and paired with mocked tests; credentials need the owner''s
+    approval. Ask for the model and its client library at kickoff.
+
+    '
+- id: events-from-the-scoreboard-overlay
+  title: Detect referee events from the broadcast scoreboard overlay
+  branch: events-from-the-scoreboard-overlay
+  track: contest-video
+  depends_on:
+  - public-contest-videos
+  status: not started
+  notes: 'Optical character recognition of the broadcast scoreboard: scores, shido, the osaekomi
+    timer and the contest clock; Hajime and Mate derived from when the clock runs. Only broadcasts
+    carry the overlay. Gives no prohibited act for a shido.
+
+    '
+- id: events-from-referee-gestures
+  title: Detect referee events from the referee's gestures
+  branch: events-from-referee-gestures
+  track: contest-video
+  depends_on:
+  - events-from-the-scoreboard-overlay
+  status: not started
+  notes: 'The hardest detector: pose estimation of the referee, mapping the Article 4 gestures
+    to events, trained on checked output of the overlay detector. Covers what the overlay
+    lacks: the act behind a shido, and cancellations, whose gesture waits on the paragraph
+    of Article 4 that cites it.
 
     '
